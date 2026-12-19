@@ -340,7 +340,7 @@ export default {
         out.jars = (info.jars || []).map((j) => ({
           JAR_ID: j.id,
           title: j.title,
-          link: `https://send.monobank.ua/${String(j.sendId).replace(/^jar\//, "jar/")}`,
+          link: "https://send.monobank.ua/" + (String(j.sendId).startsWith("jar/") ? j.sendId : "jar/" + j.sendId),
           balance: j.balance / 100,
         }));
         if (env.JAR_ID) {
