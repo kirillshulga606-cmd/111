@@ -1,0 +1,15 @@
+# Для запуска через командную строку (необязательно, можно всё сделать в браузере, см. README)
+name = "molodoy-uspeh-bot"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[[kv_namespaces]]
+binding = "DB"
+id = "ВСТАВЬ_ID_KV"
+
+[vars]
+PRICE = "280"
+ADMIN_USERNAME = "Buenos_Dias007"
