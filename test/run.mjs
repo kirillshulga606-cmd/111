@@ -85,13 +85,13 @@ await monoReq({ id: "t2", amount: 18000, comment: code });
 await flush();
 assert.ok(kv.get("paid:100"));
 const delivered = last(100).body;
-assert.ok(delivered.text.includes("Спасибо"));
-assert.equal(delivered.reply_markup.inline_keyboard.length, 4);
-assert.ok(last(777).body.text.includes("Продажа №1"));
+assert.ok(delivered.text.includes("Дякуємо"));
+assert.equal(delivered.reply_markup.inline_keyboard.length, 5);
+assert.ok(last(777).body.text.includes("Продаж №1"));
 
 // 8. повторный /start у оплатившего → уроки снова, без новой продажи
 await tgReq(msg(100, "/start"));
-assert.ok(last(100).body.text.includes("уже купил"));
+assert.ok(last(100).body.text.includes("вже купив"));
 assert.equal(kv.get("stats:paid"), "1");
 
 // 9. второй покупатель забыл код: «Я оплатил» → админу кнопки, админ выдаёт
@@ -109,7 +109,7 @@ assert.ok(kv.get("paid:200"));
 
 // 10. /stats у админа
 await tgReq(msg(777, "/stats", "buenos_dias007"));
-assert.ok(last(777).body.text.includes("Продаж: <b>2</b>"));
+assert.ok(last(777).body.text.includes("Продажів: <b>2</b>"));
 
 // 11. оплата с кодом, найденная cron-проверкой выписки
 await tgReq(cb(400, "buy"));
@@ -121,3 +121,18 @@ await flush();
 assert.ok(kv.get("paid:400"));
 
 console.log("Все 11 проверок прошли ✅");
+
+// 12. админ шлёт фото → оно становится обложкой приветствия
+await tgReq({ message: { chat: { id: 777 }, from: { id: 777, username: "Buenos_Dias007" }, photo: [{ file_id: "small" }, { file_id: "BIG" }] } });
+assert.equal(kv.get("welcome:photo"), "BIG");
+await tgReq(msg(500, "/start", "newguy"));
+const w = last(500);
+assert.equal(w.method, "sendPhoto");
+assert.equal(w.body.photo, "BIG");
+assert.equal(w.body.reply_markup.inline_keyboard[1][0].url, "https://t.me/Buenos_Dias007");
+// 13. переплата 300 грн → доступ
+await tgReq(cb(600, "buy"));
+await monoReq({ id: "t6", amount: 30000, comment: `Код: ${kv.get("user:600")}!` });
+await flush();
+assert.ok(kv.get("paid:600"));
+console.log("И ещё 2 проверки (обложка, переплата) ✅");

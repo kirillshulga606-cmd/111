@@ -9,32 +9,33 @@
 
 // ───────────────────────── ТЕКСТЫ (меняй тут) ─────────────────────────
 const TEXTS = {
-  welcome: (price) =>
-    `<b>Привет! Это бот курса «Вирусные TikTok-карусели с Claude Code»</b>\n\n` +
-    `Внутри 4 видеоурока:\n` +
-    `1. Урок 1\n2. Урок 2\n3. Урок 3\n4. Claude Code с нуля\n\n` +
-    `Цена: <b>${price} грн</b>. Оплата Apple Pay или картой.`,
-  buyButton: "💳 Купить курс",
-  pay: (price, code, jarUrl) =>
-    `<b>Оплата курса: ${price} грн</b>\n\n` +
-    `1. Нажми «Оплатить» ниже, откроется банка monobank.\n` +
-    `2. Введи сумму <b>${price}</b> грн.\n` +
-    `3. В поле «Комментарий» напиши код: <code>${code}</code>\n` +
-    `4. Оплати через Apple Pay или картой.\n\n` +
-    `Уроки придут сюда автоматически в течение 1–2 минут после оплаты.`,
-  payButton: "Оплатить",
-  paidButton: "✅ Я оплатил",
+  welcome: (price, titles) =>
+    `<b>Привіт! Це бот курсу «Вірусні TikTok-каруселі з Claude Code»</b>\n\n` +
+    `Всередині 4 відеоуроки:\n` +
+    titles.map((t, i) => `${i + 1}. ${t}`).join("\n") + `\n\n` +
+    `Ціна: <b>${price} грн</b>. Оплата Apple Pay або карткою.`,
+  buyButton: "💳 Купити курс",
+  supportButton: "💬 Підтримка",
+  pay: (price, code) =>
+    `<b>Оплата курсу: ${price} грн</b>\n\n` +
+    `1. Натисни «Оплатити» нижче, відкриється банка monobank.\n` +
+    `2. Введи суму <b>${price}</b> грн.\n` +
+    `3. У полі «Коментар» напиши код: <code>${code}</code>\n` +
+    `4. Оплати через Apple Pay або карткою.\n\n` +
+    `Уроки прийдуть сюди автоматично протягом 1–2 хвилин після оплати.`,
+  payButton: "Оплатити",
+  paidButton: "✅ Я оплатив",
   checking:
-    "Платёж пока не вижу. Обычно он появляется за 1–2 минуты. " +
-    "Если забыл указать код в комментарии, не переживай: я передал оплату на ручную проверку.",
+    "Платіж поки не бачу. Зазвичай він з'являється за 1–2 хвилини. " +
+    "Якщо забув вказати код у коментарі, не хвилюйся: я передав оплату на ручну перевірку.",
   underpaid: (got, price) =>
-    `Пришло ${got} грн, а курс стоит ${price} грн. Доплати разницу с тем же кодом в комментарии.`,
+    `Надійшло ${got} грн, а курс коштує ${price} грн. Доплати різницю з тим самим кодом у коментарі.`,
   thanks:
-    "<b>Спасибо за покупку! 🔥</b>\n\nВот твои уроки. Ссылки только для тебя, не делись ими.",
-  lessonTitles: ["Урок 1", "Урок 2", "Урок 3", "Урок: Claude Code с нуля"],
-  alreadyPaid: "Ты уже купил курс. Вот уроки ещё раз 👇",
+    "<b>Дякуємо за покупку! 🔥</b>\n\nОсь твої уроки. Посилання тільки для тебе, не діліться ними.",
+  lessonTitles: ["Урок 1", "Урок 2", "Урок 3", "Урок: Claude Code з нуля"],
+  alreadyPaid: "Ти вже купив курс. Ось уроки ще раз 👇",
   declined:
-    "Оплату не нашли. Если ты платил, напиши код и время оплаты сюда в чат, разберёмся.",
+    "Оплату не знайшли. Якщо ти платив, натисни «Підтримка» і напиши код та час оплати.",
 };
 
 // ───────────────────────── утилиты ─────────────────────────
@@ -45,9 +46,16 @@ const json = (o, s = 200) =>
   });
 
 const price = (env) => Number(env.PRICE || 280);
+// Названия уроков можно переопределить переменными LESSON_1_TITLE … LESSON_4_TITLE
+const titles = (env) =>
+  TEXTS.lessonTitles.map((t, i) => env[`LESSON_${i + 1}_TITLE`] || t);
 const lessons = (env) =>
   [env.LESSON_1, env.LESSON_2, env.LESSON_3, env.LESSON_4].filter(Boolean);
 // Админ задаётся ником (ADMIN_USERNAME, без @). Его chat id бот запоминает при первом /start.
+const supportRow = (env) =>
+  env.ADMIN_USERNAME
+    ? [[{ text: TEXTS.supportButton, url: `https://t.me/${env.ADMIN_USERNAME.replace(/^@/, "")}` }]]
+    : [];
 const isAdminUser = (env, from) =>
   !!from?.username && !!env.ADMIN_USERNAME &&
   from.username.toLowerCase() === env.ADMIN_USERNAME.replace(/^@/, "").toLowerCase();
@@ -98,13 +106,13 @@ async function getOrCreateCode(env, chatId) {
 async function deliver(env, chatId, { repeat = false } = {}) {
   const list = lessons(env);
   const rows = list.map((url, i) => [
-    { text: TEXTS.lessonTitles[i] || `Урок ${i + 1}`, url },
+    { text: titles(env)[i] || `Урок ${i + 1}`, url },
   ]);
   const links = list
-    .map((url, i) => `${i + 1}. ${TEXTS.lessonTitles[i] || `Урок ${i + 1}`}: ${url}`)
+    .map((url, i) => `${i + 1}. ${titles(env)[i] || `Урок ${i + 1}`}: ${url}`)
     .join("\n");
   await send(env, chatId, `${repeat ? TEXTS.alreadyPaid : TEXTS.thanks}\n\n${links}`, {
-    reply_markup: { inline_keyboard: rows },
+    reply_markup: { inline_keyboard: [...rows, ...supportRow(env)] },
   });
 }
 
@@ -114,7 +122,7 @@ async function markPaid(env, chatId, note) {
   const n = Number((await env.DB.get("stats:paid")) || 0) + 1;
   await env.DB.put("stats:paid", String(n));
   await deliver(env, chatId);
-  await notifyAdmin(env, `💰 Продажа №${n}: ${esc(note)}\nПокупатель: <code>${chatId}</code>`);
+  await notifyAdmin(env, `💰 Продаж №${n}: ${esc(note)}\nПокупець: <code>${chatId}</code>`);
   return true;
 }
 
@@ -141,9 +149,9 @@ async function handlePayment(env, item) {
   if (!chatId) {
     await notifyAdmin(
         env,
-        `⚠️ Поступление без кода: <b>${uah} грн</b>\n${esc(item.description)}\n` +
-          `Комментарий: ${esc(item.comment) || "нет"}\n\n` +
-          `Выдать доступ вручную: <code>/give ID</code> (ID придёт, когда покупатель нажмёт «Я оплатил»).`
+        `⚠️ Надходження без коду: <b>${uah} грн</b>\n${esc(item.description)}\n` +
+          `Коментар: ${esc(item.comment) || "немає"}\n\n` +
+          `Видати доступ вручну: <code>/give ID</code> (ID прийде, коли покупець натисне «Я оплатив»).`
       );
     return "unmatched";
   }
@@ -183,31 +191,39 @@ async function onMessage(env, msg) {
   if (isAdminUser(env, msg.from)) {
     if ((await env.DB.get("admin:chat")) !== String(chatId)) {
       await env.DB.put("admin:chat", String(chatId));
-      await send(env, chatId, "👑 Ты админ. Сюда будут приходить продажи.\nКоманды: /stats, /give ID");
+      await send(env, chatId, "👑 Ти адмін. Сюди приходитимуть продажі.\nКоманди: /stats, /give ID\nНадішли фото, щоб зробити його обкладинкою привітання.");
+    }
+    if (msg.photo?.length) {
+      const fileId = msg.photo[msg.photo.length - 1].file_id;
+      await env.DB.put("welcome:photo", fileId);
+      return send(env, chatId, "🖼 Обкладинку привітання збережено. Напиши /start, щоб перевірити.");
     }
     const give = text.match(/^\/give\s+(-?\d+)/);
     if (give) {
-      const ok = await markPaid(env, give[1], "выдано вручную");
-      return send(env, chatId, ok ? "Готово, уроки отправлены." : "Он уже получил уроки.");
+      const ok = await markPaid(env, give[1], "видано вручну");
+      return send(env, chatId, ok ? "Готово, уроки надіслано." : "Він уже отримав уроки.");
     }
     if (text === "/stats") {
       const n = (await env.DB.get("stats:paid")) || 0;
-      return send(env, chatId, `Продаж: <b>${n}</b> × ${price(env)} грн = ${n * price(env)} грн`);
+      return send(env, chatId, `Продажів: <b>${n}</b> × ${price(env)} грн = ${n * price(env)} грн`);
     }
   }
 
   if (await env.DB.get(`paid:${chatId}`)) return deliver(env, chatId, { repeat: true });
 
-  const markup = { inline_keyboard: [[{ text: TEXTS.buyButton, callback_data: "buy" }]] };
-  if (env.WELCOME_PHOTO)
+  const markup = {
+    inline_keyboard: [[{ text: TEXTS.buyButton, callback_data: "buy" }], ...supportRow(env)],
+  };
+  const photo = env.WELCOME_PHOTO || (await env.DB.get("welcome:photo"));
+  if (photo)
     return tg(env, "sendPhoto", {
       chat_id: chatId,
-      photo: env.WELCOME_PHOTO,
-      caption: TEXTS.welcome(price(env)),
+      photo,
+      caption: TEXTS.welcome(price(env), titles(env)),
       parse_mode: "HTML",
       reply_markup: markup,
     });
-  return send(env, chatId, TEXTS.welcome(price(env)), { reply_markup: markup });
+  return send(env, chatId, TEXTS.welcome(price(env), titles(env)), { reply_markup: markup });
 }
 
 async function onCallback(env, cq) {
@@ -218,11 +234,12 @@ async function onCallback(env, cq) {
   if (data === "buy") {
     if (await env.DB.get(`paid:${chatId}`)) return deliver(env, chatId, { repeat: true });
     const code = await getOrCreateCode(env, chatId);
-    return send(env, chatId, TEXTS.pay(price(env), code, env.JAR_URL), {
+    return send(env, chatId, TEXTS.pay(price(env), code), {
       reply_markup: {
         inline_keyboard: [
           [{ text: TEXTS.payButton, url: env.JAR_URL }],
           [{ text: TEXTS.paidButton, callback_data: "paid" }],
+          ...supportRow(env),
         ],
       },
     });
@@ -242,14 +259,14 @@ async function onCallback(env, cq) {
         (u.username ? ` @${esc(u.username)}` : "");
       await notifyAdmin(
         env,
-        `🔎 Нажал «Я оплатил», но платёж с кодом не найден.\n${who}\nID: <code>${chatId}</code>, код: <code>${code}</code>\n` +
-          `Проверь банку в monobank.`,
+        `🔎 Натиснув «Я оплатив», але платіж з кодом не знайдено.\n${who}\nID: <code>${chatId}</code>, код: <code>${code}</code>\n` +
+          `Перевір банку в monobank.`,
         {
           reply_markup: {
             inline_keyboard: [
               [
-                { text: "✅ Выдать доступ", callback_data: `grant:${chatId}` },
-                { text: "❌ Оплаты нет", callback_data: `deny:${chatId}` },
+                { text: "✅ Видати доступ", callback_data: `grant:${chatId}` },
+                { text: "❌ Оплати немає", callback_data: `deny:${chatId}` },
               ],
             ],
           },
@@ -262,11 +279,11 @@ async function onCallback(env, cq) {
   if (isAdminUser(env, cq.from)) {
     const [act, target] = data.split(":");
     if (act === "grant") {
-      const ok = await markPaid(env, target, "выдано вручную");
+      const ok = await markPaid(env, target, "видано вручну");
       return tg(env, "editMessageReplyMarkup", {
         chat_id: chatId,
         message_id: cq.message.message_id,
-        reply_markup: { inline_keyboard: [[{ text: ok ? "✅ Выдано" : "Уже был доступ", callback_data: "noop" }]] },
+        reply_markup: { inline_keyboard: [[{ text: ok ? "✅ Видано" : "Доступ уже був", callback_data: "noop" }]] },
       });
     }
     if (act === "deny") {
@@ -274,7 +291,7 @@ async function onCallback(env, cq) {
       return tg(env, "editMessageReplyMarkup", {
         chat_id: chatId,
         message_id: cq.message.message_id,
-        reply_markup: { inline_keyboard: [[{ text: "❌ Отклонено", callback_data: "noop" }]] },
+        reply_markup: { inline_keyboard: [[{ text: "❌ Відхилено", callback_data: "noop" }]] },
       });
     }
   }
@@ -345,7 +362,7 @@ export default {
       return json(out);
     }
 
-    return new Response("Бот работает 👍");
+    return new Response("Бот працює 👍");
   },
 
   async scheduled(event, env, ctx) {
