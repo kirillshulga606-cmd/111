@@ -1,0 +1,15 @@
+# Автопилот. Разворачивается через дашборд Cloudflare (см. autopilot/README.md), этот файл для справки.
+name = "molodoy-autopilot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[kv_namespaces]]
+binding = "DB"          # тот же KV course_bot_db, что у бота курса (оттуда берётся chat id Босса)
+id = "ID_course_bot_db"
+
+[vars]
+PUBLIC_ORIGIN = "https://molodoy-autopilot.vesch-ua.workers.dev"
+# секреты: BOT_TOKEN, TT_CLIENT_KEY, TT_CLIENT_SECRET, AP_SECRET

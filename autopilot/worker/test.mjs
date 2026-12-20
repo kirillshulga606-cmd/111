@@ -1,0 +1,32 @@
+// Локальная проверка воркера с поддельными KV, TikTok и Telegram: node test.mjs
+import w from "./worker.js";
+const store = new Map();
+const DB = { async get(k, t) { const v = store.get(k); return v === undefined ? null : v; }, async put(k, v) { store.set(k, v); },
+  async list({ prefix }) { return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } };
+const calls = [];
+globalThis.fetch = async (u, o = {}) => { calls.push([String(u), o.body]);
+  if (String(u).includes("/v2/post/publish/content/init/")) return new Response(JSON.stringify({ data: { publish_id: "p1" }, error: { code: "ok" } }));
+  return new Response(JSON.stringify({ ok: true })); };
+const env = { DB, AP_SECRET: "s", BOT_TOKEN: "b", TT_CLIENT_KEY: "k", TT_CLIENT_SECRET: "c", PUBLIC_ORIGIN: "https://ap.example.workers.dev" };
+store.set("admin:chat", "42");
+store.set("ap:tt:token", JSON.stringify({ access_token: "A", refresh_token: "R", expires_at: Date.now() / 1000 + 9999 }));
+const req = (path, init) => w.fetch(new Request("https://ap.example.workers.dev" + path, init), env);
+let ok = 0, fail = 0; const t = (c, m) => (c ? ok++ : (fail++, console.log("FAIL", m)));
+t((await req("/privacy")).status === 200, "privacy");
+t((await req("/api/state")).status === 403, "auth");
+t((await (await req("/api/img?key=s&id=x1&n=01", { method: "PUT", body: new Uint8Array([1, 2, 3]) })).json()).ok, "img");
+t((await req("/m/x1/01.jpg")).status === 200, "serve img");
+const past = new Date(Date.now() - 60000).toISOString(), fut = new Date(Date.now() + 3600e3).toISOString();
+t((await (await req("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id: "x1", slot: past, n: 6, caption: "cap" }) })).json()).ok, "queue past");
+t((await (await req("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id: "x2", slot: fut, n: 6 }) })).json()).ok, "queue future");
+await w.scheduled({}, env, { waitUntil: (p) => p }); await new Promise((r) => setTimeout(r, 10));
+const st = await (await req("/api/state?key=s")).json();
+t(st.items[0].status === "draft_sent" && st.items[1].status === "queued", "tick " + JSON.stringify(st.items.map((i) => i.status)));
+const init = calls.find((c) => c[0].includes("content/init"));
+const body = JSON.parse(init[1]);
+t(body.post_mode === "MEDIA_UPLOAD" && body.source_info.photo_images.length === 6 && body.source_info.photo_images[0] === "https://ap.example.workers.dev/m/x1/01.jpg", "tiktok body");
+t(calls.some((c) => c[0].includes("sendMediaGroup")), "tg album");
+t((await (await req("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id: "x3", slot: past, n: 6 }) })).json()).error, "slot reuse blocked");
+await req("/api/file?key=s&path=/m/tiktokABC.txt", { method: "PUT", body: "tiktok-developers-site-verification=XYZ" });
+t((await (await req("/m/tiktokABC.txt")).text()).includes("XYZ"), "verify file");
+console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);

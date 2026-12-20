@@ -1,0 +1,44 @@
+"""Отправить готовую карусель в очередь воркера на слот по Кишинёву.
+
+usage: python3 upload.py SPEC.json OUT_DIR "2026-12-21 09:00"
+Ключ: переменная AP_SECRET или секрет сети окружения (заголовок X-AP-Key подставляется сам).
+Адрес воркера: AP_URL (по умолчанию из autopilot/config.json).
+"""
+import os, sys, json, urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CFG = json.load(open(os.path.join(HERE, "..", "config.json")))
+BASE = os.environ.get("AP_URL", CFG["worker_url"]).rstrip("/")
+TZ = ZoneInfo(CFG.get("timezone", "Europe/Chisinau"))
+
+
+def call(method, path, data=None, ctype="application/json"):
+    req = urllib.request.Request(BASE + path, data=data, method=method, headers={"content-type": ctype})
+    if os.environ.get("AP_SECRET"):
+        req.add_header("x-ap-key", os.environ["AP_SECRET"])
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def main(spec_path, out, slot_local):
+    spec = json.load(open(spec_path))
+    rep = json.load(open(os.path.join(out, "report.json")))
+    if not rep["ok"]:
+        sys.exit("карусель не прошла проверку зоны, не отправляю")
+    cid = spec["id"]
+    for n in range(1, 7):
+        with open(os.path.join(out, "jpg", f"{n:02d}.jpg"), "rb") as f:
+            print(call("PUT", f"/api/img?id={cid}&n={n:02d}", f.read(), "image/jpeg"))
+    slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+    caption = spec.get("caption", "").strip()
+    tags = " ".join(spec.get("hashtags", []))
+    item = {"id": cid, "slot": slot.astimezone(ZoneInfo("UTC")).isoformat(), "n": 6,
+            "title": spec.get("title", "")[:89], "caption": (caption + "\n\n" + tags).strip(),
+            "rubric": spec.get("rubric"), "topic": spec.get("topic"), "slot_local": slot_local}
+    print(call("POST", "/api/queue", json.dumps(item).encode()))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
