@@ -56,4 +56,15 @@ const st2 = await (await w.fetch(new Request("https://ap.example.workers.dev/api
 const y1 = st2.items.find((i) => i.id === "y1");
 t(y1 && y1.status === "sent_tg", "telegram mode " + JSON.stringify(y1));
 t(!calls.some((c) => c[0].includes("content/init")) && calls.some((c) => c[0].includes("bot123456:") && c[0].includes("sendMediaGroup")), "tg only, new bot");
+// PNG-файлы документами и перепривязка бота
+await w.fetch(new Request("https://ap.example.workers.dev/api/img?key=s&id=z1&n=01&ext=png", { method: "PUT", body: new Uint8Array([9]) }), envS);
+t((await w.fetch(new Request("https://ap.example.workers.dev/m/z1/01.png"), envS)).status === 200, "serve png");
+for (const n of ["01","02","03","04","05","06"]) await w.fetch(new Request(`https://ap.example.workers.dev/api/img?key=s&id=z1&n=${n}&ext=png`, { method: "PUT", body: new Uint8Array([1]) }), envS);
+calls.length = 0;
+await w.fetch(new Request("https://ap.example.workers.dev/api/queue?key=s", { method: "POST", body: JSON.stringify({ id: "z1", slot: new Date(Date.now() - 2000).toISOString(), n: 6, png: true, caption: "c" }) }), envS);
+await w.fetch(new Request("https://ap.example.workers.dev/api/run-now?key=s", { method: "POST" }), envS);
+const mg = calls.find((c) => c[0].includes("sendMediaGroup"));
+t(mg && mg[1] instanceof FormData && JSON.parse(mg[1].get("media"))[0].type === "document", "png as documents");
+const rb = await (await w.fetch(new Request("https://ap.example.workers.dev/api/bot-rebind?key=s", { method: "POST" }), envS)).json();
+t(rb.ok && rb.start.includes("ap_test_bot?start=") && !JSON.parse(store.get("ap:bot")).chat, "rebind");
 console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);

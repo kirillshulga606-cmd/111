@@ -90,6 +90,23 @@ const BOT_FORM = `<h1>Telegram-бот автопилота</h1>
 <input name="token" required autocomplete="off" type="password" placeholder="123456789:AAH..." style="width:100%;font-size:18px;padding:10px">
 <button style="font-size:20px;padding:14px;background:#016030;color:#fff;border:0;border-radius:10px;cursor:pointer"><b>4.</b> Сохранить</button></form>`;
 
+const imgKey = (id, n, ext) => (ext === "png" ? `ap:img:${id}:${n}:png` : `ap:img:${id}:${n}`);
+// альбом файлами (без сжатия Telegram): PNG из KV загружаем multipart, ссылкой Telegram документы-PNG не берёт
+async function tgFiles(env, token, chat, item) {
+  const fd = new FormData(); fd.set("chat_id", String(chat));
+  const media = [];
+  for (let i = 1; i <= item.n; i++) {
+    const n = String(i).padStart(2, "0");
+    const b = await env.DB.get(imgKey(item.id, n, "png"), "arrayBuffer");
+    if (!b) return { ok: false, description: `no png ${n}` };
+    fd.set(`f${n}`, new Blob([b], { type: "image/png" }), `${item.id}-${n}.png`);
+    media.push({ type: "document", media: `attach://f${n}` });
+  }
+  fd.set("media", JSON.stringify(media));
+  const r = await fetch(`https://api.telegram.org/bot${token}/sendMediaGroup`, { method: "POST", body: fd });
+  return r.json();
+}
+
 // ── TikTok OAuth ─────────────────────────────────────────────
 async function ttToken(env) {
   const t = JSON.parse((await env.DB.get("ap:tt:token")) || "null");
@@ -143,9 +160,10 @@ async function publish(env, origin, key, item) {
   const b = await botCfg(env);
   let tg = { ok: false, description: "no bot/chat" };
   if (b.token && b.chat) {
-    tg = await tgRaw(b.token, "sendMediaGroup", { chat_id: b.chat, media: urls.map((u) => ({ type: "photo", media: u })) });
+    tg = item.png ? await tgFiles(env, b.token, b.chat, item)
+      : await tgRaw(b.token, "sendMediaGroup", { chat_id: b.chat, media: urls.map((u) => ({ type: "photo", media: u })) });
     const slot = item.slot_local ? item.slot_local.slice(11) : "";
-    head = head || `📲 Пост на ${slot} готов (${item.n} фото выше).\n1) Сохрани все фото альбома.\n2) TikTok → + → Фото → выбери их по порядку.\n3) Вставь подпись из следующего сообщения → «Опубликовать».`;
+    head = head || `📲 Пост на ${slot} готов (${item.n} ${item.png ? "файлов" : "фото"} выше).\n1) Сохрани все ${item.png ? "файлы" : "фото"} в галерею.\n2) TikTok → + → Фото → выбери их по порядку.\n3) Вставь подпись из следующего сообщения → «Опубликовать».`;
     await tgRaw(b.token, "sendMessage", { chat_id: b.chat, text: head });
     await tgRaw(b.token, "sendMessage", { chat_id: b.chat, text: caption || "(без подписи)" });
   }
@@ -190,10 +208,10 @@ export default {
     if (p === "/terms") return html(TERMS);
 
     // картинки для TikTok и Telegram
-    let m = p.match(/^\/m\/([\w-]+)\/(\d\d)\.jpg$/);
+    let m = p.match(/^\/m\/([\w-]+)\/(\d\d)\.(jpg|png)$/);
     if (m) {
-      const b = await env.DB.get(`ap:img:${m[1]}:${m[2]}`, "arrayBuffer");
-      return b ? new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400" } }) : new Response("not found", { status: 404 });
+      const b = await env.DB.get(imgKey(m[1], m[2], m[3]), "arrayBuffer");
+      return b ? new Response(b, { headers: { "content-type": `image/${m[3] === "png" ? "png" : "jpeg"}`, "cache-control": "public, max-age=86400" } }) : new Response("not found", { status: 404 });
     }
     // файлы подтверждения домена/префикса TikTok (кладёт Claude или Босс через /api/file)
     const f = await env.DB.get(`ap:file:${p}`);
@@ -266,10 +284,10 @@ export default {
         return json({ ok: true, url: `${url.origin}/connect?t=${t}` });
       }
       if (p === "/api/img" && req.method === "PUT") {
-        const id = url.searchParams.get("id"), n = url.searchParams.get("n");
-        if (!/^[\w-]+$/.test(id || "") || !/^\d\d$/.test(n || "")) return json({ error: "bad id/n" }, 400);
-        await env.DB.put(`ap:img:${id}:${n}`, await req.arrayBuffer(), { expirationTtl: 5 * DAY });
-        return json({ ok: true, url: `${url.origin}/m/${id}/${n}.jpg` });
+        const id = url.searchParams.get("id"), n = url.searchParams.get("n"), ext = url.searchParams.get("ext") || "jpg";
+        if (!/^[\w-]+$/.test(id || "") || !/^\d\d$/.test(n || "") || !["jpg", "png"].includes(ext)) return json({ error: "bad id/n/ext" }, 400);
+        await env.DB.put(imgKey(id, n, ext), await req.arrayBuffer(), { expirationTtl: 5 * DAY });
+        return json({ ok: true, url: `${url.origin}/m/${id}/${n}.${ext}` });
       }
       if (p === "/api/queue" && req.method === "POST") {
         const it = await req.json();
@@ -298,6 +316,11 @@ export default {
       }
       if (p === "/api/stats") return json(await stats(env));
       if (p === "/api/run-now" && req.method === "POST") { await tick(env, url.origin); return json({ ok: true }); }
+      if (p === "/api/bot-rebind" && req.method === "POST") {
+        const cur = JSON.parse((await env.DB.get("ap:bot")) || "null"); if (!cur || !cur.token) return json({ error: "no bot" }, 404);
+        cur.code = crypto.randomUUID().slice(0, 8); delete cur.chat; await env.DB.put("ap:bot", JSON.stringify(cur));
+        return json({ ok: true, start: `https://t.me/${cur.username}?start=${cur.code}`, check: `${url.origin}/setup-bot/check` });
+      }
       if (p === "/api/mode" && req.method === "POST") {
         const m = url.searchParams.get("mode"); if (!["telegram", "tiktok"].includes(m)) return json({ error: "mode" }, 400);
         await env.DB.put("ap:mode", m); return json({ ok: true, mode: m });
