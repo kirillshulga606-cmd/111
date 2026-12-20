@@ -15,7 +15,7 @@ TZ = ZoneInfo(CFG.get("timezone", "Europe/Chisinau"))
 
 
 def call(method, path, data=None, ctype="application/json"):
-    req = urllib.request.Request(BASE + path, data=data, method=method, headers={"content-type": ctype})
+    req = urllib.request.Request(BASE + path, data=data, method=method, headers={"content-type": ctype, "user-agent": "molodoy-autopilot/1.0"})
     key = os.environ.get("AP_SECRET") or CFG.get("api_key")
     if key:
         req.add_header("x-ap-key", key)
