@@ -1,0 +1,7 @@
+Фото: photostock (Wikimedia Commons)
+01-cover.jpg  photostock/bezos/01
+02-huang.jpg  photostock/huang/04
+03-bezos.jpg  photostock/bezos/06
+04-musk.jpg   photostock/musk/01
+05-koum.jpg   photostock/koum/01
+Факты: Хуанг посудомойщик в Denny's в 15 лет (Denny's / CNBC 2023); Безос в McDonald's в 16 лет, лето 1980 (Business Insider, CNBC); Маск чистил котельную на лесопилке в Канаде за $18/ч (интервью Маска, биография Вэнса); Коум в 16 лет переехал в США, мыл полы в продуктовом магазине (Forbes 2014).
