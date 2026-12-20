@@ -88,9 +88,9 @@ def build(spec, out, ov=None):
     def spacer(h): return f'<div style="height:{h}px;flex:0 0 auto"></div>'
     def logo(lg):
         p = os.path.join(ph, lg["file"]) if lg.get("file") else None
-        im = (f'<img src="file://{p}" style="position:relative;height:{lg.get("h", 90)}px;display:block;margin-left:20px;filter:drop-shadow(0 0 10px rgba(80,255,150,.55)) drop-shadow(0 0 28px rgba(1,160,80,.8))">' if p else "")
-        nm = (f'<span style="position:relative;font-family:{HDR};font-weight:800;font-size:60px;letter-spacing:.02em;text-shadow:0 0 22px rgba(1,160,80,.9)">{lg["name"]}</span>' if lg.get("name") else "")
-        return (f'<div style="position:relative;align-self:flex-start;padding:6px 0;display:flex;align-items:center;gap:24px"><div style="position:absolute;left:0;top:-20px;width:150px;bottom:-20px;background:radial-gradient(closest-side,rgba(1,150,70,.75),rgba(1,96,48,.35) 55%,transparent);filter:blur(16px)"></div>{im}{nm}</div>')
+        im = (f'<img src="file://{p}" style="position:relative;height:{lg.get("h", 90)}px;display:block;margin-left:0">' if p else "")
+        nm = (f'<span style="position:relative;font-family:{HDR};font-weight:800;font-size:60px;letter-spacing:.02em">{lg["name"]}</span>' if lg.get("name") else "")
+        return (f'<div style="position:relative;align-self:flex-start;padding:6px 0;display:flex;align-items:center;gap:24px">{im}{nm}</div>')
 
     def page(n, body, bg=""):
         with open(os.path.join(out, f"{n:02d}.html"), "w") as f:
