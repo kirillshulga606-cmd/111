@@ -48,3 +48,9 @@
 ## API воркера (ключ: заголовок X-AP-Key)
 `PUT /api/img?id=&n=01` (JPEG) · `POST /api/queue` `{id, slot(UTC ISO), n:6, title, caption}` · `POST /api/cancel?slot=` ·
 `GET /api/state` · `GET /api/stats` · `PUT /api/file?path=/m/…txt` · `POST /api/run-now` · `POST /api/test-tg`
+
+
+## Подключение (20.12, упрощено)
+Ключи TikTok Босс вставляет на https://molodoy-autopilot.vesch-ua.workers.dev/setup (хранятся в KV ap:cfg), кнопка сразу ведёт на вход в TikTok.
+API воркера: заголовок X-AP-Key = api_key из autopilot/config.json (в воркере только его SHA-256). Секрет сети в настройках Claude не нужен.
+Повторный вход в TikTok: POST /api/connect-link → разовая ссылка /connect?t=… (3 ч).

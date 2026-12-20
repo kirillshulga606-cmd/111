@@ -1,7 +1,7 @@
 // Локальная проверка воркера с поддельными KV, TikTok и Telegram: node test.mjs
 import w from "./worker.js";
 const store = new Map();
-const DB = { async get(k, t) { const v = store.get(k); return v === undefined ? null : v; }, async put(k, v) { store.set(k, v); },
+const DB = { async get(k, t) { const v = store.get(k); return v === undefined ? null : v; }, async put(k, v) { store.set(k, v); }, async delete(k) { store.delete(k); },
   async list({ prefix }) { return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } };
 const calls = [];
 globalThis.fetch = async (u, o = {}) => { calls.push([String(u), o.body]);
@@ -29,4 +29,15 @@ t(calls.some((c) => c[0].includes("sendMediaGroup")), "tg album");
 t((await (await req("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id: "x3", slot: past, n: 6 }) })).json()).error, "slot reuse blocked");
 await req("/api/file?key=s&path=/m/tiktokABC.txt", { method: "PUT", body: "tiktok-developers-site-verification=XYZ" });
 t((await (await req("/m/tiktokABC.txt")).text()).includes("XYZ"), "verify file");
+// /setup без секретов: ключи из формы в KV, затем редирект в TikTok
+const env2 = { DB, PUBLIC_ORIGIN: env.PUBLIC_ORIGIN }; store.delete("ap:cfg");
+const req2 = (path, init) => w.fetch(new Request("https://ap.example.workers.dev" + path, init), env2);
+t((await req2("/setup")).status === 200, "setup form");
+const fd = new FormData(); fd.set("key", "awkey12345"); fd.set("secret", "sec_ABCDEFGH");
+const rs = await req2("/setup", { method: "POST", body: fd });
+t(rs.status === 302 && rs.headers.get("location").includes("client_key=awkey12345"), "setup saves + oauth");
+const fd2 = new FormData(); fd2.set("key", "evil12345"); fd2.set("secret", "evil12345");
+t((await req2("/setup", { method: "POST", body: fd2 })).status === 403, "setup locked after save");
+t((await req2("/connect")).status === 403, "connect locked when token exists");
+t((await req2("/api/state?key=s")).status === 403, "no AP_SECRET -> s rejected");
 console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);

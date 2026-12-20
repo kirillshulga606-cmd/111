@@ -5,8 +5,10 @@
 // 4) отдаёт статистику роликов (Display API) утренней задаче Claude
 //
 // Привязки: DB = KV course_bot_db (общий с ботом, ключи автопилота с префиксом ap:)
-// Секреты: BOT_TOKEN, TT_CLIENT_KEY, TT_CLIENT_SECRET, AP_SECRET
-// Cron: */10 * * * *
+// Секреты (необязательно): BOT_TOKEN, TT_CLIENT_KEY, TT_CLIENT_SECRET, AP_SECRET.
+// Без них: ключи TikTok Босс вставляет на странице /setup (хранятся в KV ap:cfg),
+// ключ API для задач Claude проверяется по SHA-256 (AP_KEY_SHA), сам ключ лежит в autopilot/config.json приватного репо.
+// Cron нет (лимит 5 на аккаунт): слоты дёргают задачи Claude через POST /api/run-now.
 
 // файлы подтверждения URL-префикса TikTok (публичные, не секрет)
 const VERIFY = { "/tiktok7Q2tUom1ktM8K2AbZrrw4KNuOJUdboxu.txt": "tiktok-developers-site-verification=7Q2tUom1ktM8K2AbZrrw4KNuOJUdboxu" };
@@ -31,8 +33,34 @@ const PRIVACY = `<h1>Privacy Policy</h1><p>Last updated: December 20, 2026.</p>
 const TERMS = `<h1>Terms of Service</h1><p>Last updated: December 20, 2026.</p>
 <p>Molodoy Uspeh Studio is a private content tool of the @molodoy.uspeh studio. By logging in with TikTok you allow the tool to upload content drafts to your TikTok inbox and to read statistics of your own videos. You stay responsible for every post you publish and for following the TikTok Community Guidelines. The service is provided as is, without warranties. You can stop using it at any time by revoking access in TikTok settings.</p>`;
 
-// ключ: заголовок X-AP-Key (его подставляет облачное окружение Claude как секрет сети) или ?key= (ссылка /auth для Босса)
-const authed = (url, env, req) => !!env.AP_SECRET && (url.searchParams.get("key") === env.AP_SECRET || (req && req.headers.get("x-ap-key") === env.AP_SECRET));
+// ключ API: заголовок X-AP-Key или ?key=; годится AP_SECRET (если задан) или ключ, чей SHA-256 = AP_KEY_SHA
+const AP_KEY_SHA = "3290dd25f46d58114540ebc3068e19da64e82c390519229660ee31bbe1159122";
+async function sha(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+async function authed(url, env, req) {
+  const k = url.searchParams.get("key") || (req && req.headers.get("x-ap-key")) || "";
+  if (!k) return false;
+  if (env.AP_SECRET && k === env.AP_SECRET) return true;
+  return (await sha(k)) === AP_KEY_SHA;
+}
+// ключи приложения TikTok: секреты воркера или то, что Босс вставил на /setup
+async function ttCfg(env) {
+  if (env.TT_CLIENT_KEY && env.TT_CLIENT_SECRET) return { key: env.TT_CLIENT_KEY, secret: env.TT_CLIENT_SECRET };
+  const c = JSON.parse((await env.DB.get("ap:cfg")) || "null");
+  return c && c.key && c.secret ? c : null;
+}
+async function oauthRedirect(env, origin) {
+  const c = await ttCfg(env); if (!c) return html("<p>Сначала вставьте ключи на странице <a href=\"/setup\">/setup</a>.</p>", 400);
+  const state = crypto.randomUUID(); await env.DB.put(`ap:oauth:${state}`, "1", { expirationTtl: 900 });
+  const q = new URLSearchParams({ client_key: c.key, scope: SCOPES, response_type: "code", redirect_uri: `${origin}/callback`, state });
+  return Response.redirect(`https://www.tiktok.com/v2/auth/authorize/?${q}`, 302);
+}
+const SETUP = `<h1>Подключение автопилота</h1>
+<p><b>1.</b> Откройте <a href="https://developers.tiktok.com/app/7721339261731178517/sandbox/7721339261731211285" target="_blank">страницу приложения TikTok</a>. В блоке <b>Credentials</b> нажмите стрелочку у <b>Client key</b> и скопируйте.</p>
+<form method="post" style="display:grid;gap:14px;margin:20px 0">
+<label><b>2.</b> Вставьте Client key<br><input name="key" required autocomplete="off" style="width:100%;font-size:18px;padding:10px"></label>
+<label><b>3.</b> Так же скопируйте <b>Client secret</b> и вставьте сюда<br><input name="secret" required autocomplete="off" type="password" style="width:100%;font-size:18px;padding:10px"></label>
+<button style="font-size:20px;padding:14px;background:#016030;color:#fff;border:0;border-radius:10px;cursor:pointer"><b>4.</b> Сохранить и войти в TikTok</button>
+</form><p>После кнопки откроется TikTok: войдите в @molodoy.uspeh и нажмите «Разрешить».</p>`;
 
 async function tgCall(env, method, body) {
   if (!env.BOT_TOKEN) return { ok: false, description: "no BOT_TOKEN" };
@@ -51,11 +79,12 @@ async function ttToken(env) {
   const t = JSON.parse((await env.DB.get("ap:tt:token")) || "null");
   if (!t) return null;
   if (Date.now() / 1000 < t.expires_at - 300) return t.access_token;
+  const c = await ttCfg(env); if (!c) return null;
   const r = await fetch(`${TT}/v2/oauth/token/`, {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_key: env.TT_CLIENT_KEY, client_secret: env.TT_CLIENT_SECRET, grant_type: "refresh_token", refresh_token: t.refresh_token }) });
+    body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, grant_type: "refresh_token", refresh_token: t.refresh_token }) });
   const j = await r.json();
-  if (!j.access_token) { await tgAdmin(env, "⚠️ Автопилот: TikTok разлогинился, нужно заново войти по ссылке /auth"); return null; }
+  if (!j.access_token) { await tgAdmin(env, "⚠️ Автопилот: TikTok разлогинился, нужно заново войти (ссылку даст Claude)"); return null; }
   await saveToken(env, j);
   return j.access_token;
 }
@@ -148,17 +177,32 @@ export default {
     if (f !== null) return new Response(f, { headers: { "content-type": "text/plain; charset=utf-8" } });
 
     // OAuth: Босс открывает /auth?key=… один раз
-    if (p === "/auth") {
-      if (!authed(url, env)) return html("<p>нет доступа</p>", 403);
-      const state = crypto.randomUUID(); await env.DB.put(`ap:oauth:${state}`, "1", { expirationTtl: 900 });
-      const q = new URLSearchParams({ client_key: env.TT_CLIENT_KEY, scope: SCOPES, response_type: "code", redirect_uri: `${url.origin}/callback`, state });
-      return Response.redirect(`https://www.tiktok.com/v2/auth/authorize/?${q}`, 302);
+    if (p === "/setup") {
+      const done = await ttCfg(env);
+      if (req.method === "POST") {
+        if (done && !(await authed(url, env, req))) return html("<p>Ключи уже сохранены. Если нужно поменять, напишите Claude.</p>", 403);
+        const fd = await req.formData(); const key = String(fd.get("key") || "").trim(), secret = String(fd.get("secret") || "").trim();
+        if (!/^[\w-]{8,}$/.test(key) || !/^[\w-]{8,}$/.test(secret)) return html("<p>Похоже, вставлено не то. Вернитесь назад и вставьте ещё раз.</p>", 400);
+        await env.DB.put("ap:cfg", JSON.stringify({ key, secret, at: new Date().toISOString() }));
+        return oauthRedirect(env, url.origin);
+      }
+      if (done) return html(`<h1>Ключи уже сохранены ✅</h1><p><a href="/connect">Войти в TikTok</a></p>`);
+      return html(SETUP);
+    }
+    // вход в TikTok: /connect работает, пока токена нет; потом нужна разовая ссылка из /api/connect-link
+    if (p === "/auth" || p === "/connect") {
+      const once = url.searchParams.get("t");
+      const okOnce = once && (await env.DB.get(`ap:once:${once}`));
+      const has = await env.DB.get("ap:tt:token");
+      if (!has || okOnce || (await authed(url, env))) { if (okOnce) await env.DB.delete(`ap:once:${once}`); return oauthRedirect(env, url.origin); }
+      return html("<p>TikTok уже подключён. Попросите у Claude новую ссылку для входа.</p>", 403);
     }
     if (p === "/callback") {
       const state = url.searchParams.get("state");
       if (!state || !(await env.DB.get(`ap:oauth:${state}`))) return html("<p>Ссылка устарела, открой /auth ещё раз.</p>", 400);
+      const c = await ttCfg(env); if (!c) return html("<p>Нет ключей, откройте /setup.</p>", 400);
       const r = await fetch(`${TT}/v2/oauth/token/`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ client_key: env.TT_CLIENT_KEY, client_secret: env.TT_CLIENT_SECRET, code: url.searchParams.get("code") || "", grant_type: "authorization_code", redirect_uri: `${url.origin}/callback` }) });
+        body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, code: url.searchParams.get("code") || "", grant_type: "authorization_code", redirect_uri: `${url.origin}/callback` }) });
       const j = await r.json();
       if (!j.access_token) return html(`<p>TikTok не дал доступ: ${JSON.stringify(j)}</p>`, 400);
       await saveToken(env, j);
@@ -167,7 +211,11 @@ export default {
 
     // API для утренней задачи Claude (ключ AP_SECRET)
     if (p.startsWith("/api/")) {
-      if (!authed(url, env, req)) return json({ error: "forbidden" }, 403);
+      if (!(await authed(url, env, req))) return json({ error: "forbidden" }, 403);
+      if (p === "/api/connect-link" && req.method === "POST") {
+        const t = crypto.randomUUID(); await env.DB.put(`ap:once:${t}`, "1", { expirationTtl: 3 * 3600 });
+        return json({ ok: true, url: `${url.origin}/connect?t=${t}` });
+      }
       if (p === "/api/img" && req.method === "PUT") {
         const id = url.searchParams.get("id"), n = url.searchParams.get("n");
         if (!/^[\w-]+$/.test(id || "") || !/^\d\d$/.test(n || "")) return json({ error: "bad id/n" }, 400);
@@ -195,7 +243,7 @@ export default {
       if (p === "/api/state") {
         const items = []; for (const k of await listQueue(env)) items.push(JSON.parse(await env.DB.get(k)));
         const t = JSON.parse((await env.DB.get("ap:tt:token")) || "null");
-        return json({ now: new Date().toISOString(), tiktok: t ? { open_id: t.open_id, scope: t.scope, refresh_expires_at: t.refresh_expires_at } : null,
+        return json({ now: new Date().toISOString(), tt_keys: !!(await ttCfg(env)), tiktok: t ? { open_id: t.open_id, scope: t.scope, refresh_expires_at: t.refresh_expires_at } : null,
           telegram_admin: !!(await env.DB.get("admin:chat")), items });
       }
       if (p === "/api/stats") return json(await stats(env));

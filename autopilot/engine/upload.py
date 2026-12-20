@@ -1,7 +1,7 @@
 """Отправить готовую карусель в очередь воркера на слот по Кишинёву.
 
 usage: python3 upload.py SPEC.json OUT_DIR "2026-12-21 09:00"
-Ключ: переменная AP_SECRET или секрет сети окружения (заголовок X-AP-Key подставляется сам).
+Ключ: переменная AP_SECRET или api_key из autopilot/config.json (заголовок X-AP-Key).
 Адрес воркера: AP_URL (по умолчанию из autopilot/config.json).
 """
 import os, sys, json, urllib.request
@@ -16,8 +16,9 @@ TZ = ZoneInfo(CFG.get("timezone", "Europe/Chisinau"))
 
 def call(method, path, data=None, ctype="application/json"):
     req = urllib.request.Request(BASE + path, data=data, method=method, headers={"content-type": ctype})
-    if os.environ.get("AP_SECRET"):
-        req.add_header("x-ap-key", os.environ["AP_SECRET"])
+    key = os.environ.get("AP_SECRET") or CFG.get("api_key")
+    if key:
+        req.add_header("x-ap-key", key)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
