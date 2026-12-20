@@ -8,6 +8,8 @@
 // Секреты: BOT_TOKEN, TT_CLIENT_KEY, TT_CLIENT_SECRET, AP_SECRET
 // Cron: */10 * * * *
 
+// файлы подтверждения URL-префикса TikTok (публичные, не секрет)
+const VERIFY = { "/tiktok7Q2tUom1ktM8K2AbZrrw4KNuOJUdboxu.txt": "tiktok-developers-site-verification=7Q2tUom1ktM8K2AbZrrw4KNuOJUdboxu" };
 const TT = "https://open.tiktokapis.com";
 const SCOPES = "user.info.basic,video.upload,video.list";
 const DAY = 86400;
@@ -130,6 +132,7 @@ async function stats(env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url); const p = url.pathname;
+    if (VERIFY[p]) return new Response(VERIFY[p]);
     if (p === "/") return html(HOME);
     if (p === "/privacy") return html(PRIVACY);
     if (p === "/terms") return html(TERMS);
