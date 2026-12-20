@@ -62,17 +62,33 @@ const SETUP = `<h1>Подключение автопилота</h1>
 <button style="font-size:20px;padding:14px;background:#016030;color:#fff;border:0;border-radius:10px;cursor:pointer"><b>4.</b> Сохранить и войти в TikTok</button>
 </form><p>После кнопки откроется TikTok: войдите в @molodoy.uspeh и нажмите «Разрешить».</p>`;
 
-async function tgCall(env, method, body) {
-  if (!env.BOT_TOKEN) return { ok: false, description: "no BOT_TOKEN" };
-  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+// Telegram: секрет BOT_TOKEN (+ admin:chat) или бот, которого Босс подключил на /setup-bot (KV ap:bot)
+async function botCfg(env) {
+  if (env.BOT_TOKEN) return { token: env.BOT_TOKEN, chat: await env.DB.get("admin:chat") };
+  return JSON.parse((await env.DB.get("ap:bot")) || "null") || {};
+}
+async function tgRaw(token, method, body) {
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
   return r.json();
 }
-async function tgAdmin(env, text, extra = {}) {
-  const chat = await env.DB.get("admin:chat");
-  if (!chat) return;
-  return tgCall(env, "sendMessage", { chat_id: chat, text, disable_web_page_preview: true, ...extra });
+async function tgCall(env, method, body) {
+  const b = await botCfg(env);
+  if (!b.token) return { ok: false, description: "no bot" };
+  return tgRaw(b.token, method, body);
 }
+async function tgAdmin(env, text, extra = {}) {
+  const b = await botCfg(env);
+  if (!b.token || !b.chat) return { ok: false, description: "no bot/chat" };
+  return tgRaw(b.token, "sendMessage", { chat_id: b.chat, text, disable_web_page_preview: true, ...extra });
+}
+const BOT_FORM = `<h1>Telegram-бот автопилота</h1>
+<p><b>1.</b> В Telegram откройте <a href="https://t.me/BotFather" target="_blank">@BotFather</a> и отправьте <b>/newbot</b>.</p>
+<p><b>2.</b> Имя: <b>Молодой успех Автопилот</b>. Потом ник, который заканчивается на <b>bot</b>, например <b>molodoy_uspeh_post_bot</b> (если занят, добавьте цифру).</p>
+<p><b>3.</b> BotFather пришлёт длинный ключ вида <code>123456789:AAH...</code>. Скопируйте его и вставьте сюда:</p>
+<form method="post" style="display:grid;gap:14px;margin:20px 0">
+<input name="token" required autocomplete="off" type="password" placeholder="123456789:AAH..." style="width:100%;font-size:18px;padding:10px">
+<button style="font-size:20px;padding:14px;background:#016030;color:#fff;border:0;border-radius:10px;cursor:pointer"><b>4.</b> Сохранить</button></form>`;
 
 // ── TikTok OAuth ─────────────────────────────────────────────
 async function ttToken(env) {
@@ -111,25 +127,32 @@ async function listQueue(env, prefix = "ap:q:") {
 async function publish(env, origin, key, item) {
   const urls = Array.from({ length: item.n }, (_, i) => `${origin}/m/${item.id}/${String(i + 1).padStart(2, "0")}.jpg`);
   const caption = (item.caption || "").slice(0, 3900);
-  const j = await ttPost(env, "/v2/post/publish/content/init/", {
-    post_info: { title: (item.title || "").slice(0, 89), description: caption },
-    source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls },
-    post_mode: "MEDIA_UPLOAD", media_type: "PHOTO" });
-  const code = j.error && j.error.code;
-  item.status = code === "ok" ? "draft_sent" : "failed";
-  item.publish_id = j.data && j.data.publish_id;
-  item.error = code === "ok" ? undefined : `${code}: ${j.error && j.error.message}`;
+  // режим: telegram (по умолчанию, пока TikTok не пускает черновики) или tiktok (черновик через API + копия в Telegram)
+  const mode = (await env.DB.get("ap:mode")) || "telegram";
+  let head;
+  if (mode === "tiktok") {
+    const j = await ttPost(env, "/v2/post/publish/content/init/", {
+      post_info: { title: (item.title || "").slice(0, 89), description: caption },
+      source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls },
+      post_mode: "MEDIA_UPLOAD", media_type: "PHOTO" });
+    const code = j.error && j.error.code;
+    item.publish_id = j.data && j.data.publish_id;
+    item.tiktok_error = code === "ok" ? undefined : `${code}: ${j.error && j.error.message}`;
+    head = code === "ok" ? "✅ Черновик уже в TikTok: открой уведомление → «Опубликовать»." : null;
+  }
+  const b = await botCfg(env);
+  let tg = { ok: false, description: "no bot/chat" };
+  if (b.token && b.chat) {
+    tg = await tgRaw(b.token, "sendMediaGroup", { chat_id: b.chat, media: urls.map((u) => ({ type: "photo", media: u })) });
+    const slot = item.slot_local ? item.slot_local.slice(11) : "";
+    head = head || `📲 Пост на ${slot} готов (${item.n} фото выше).\n1) Сохрани все фото альбома.\n2) TikTok → + → Фото → выбери их по порядку.\n3) Вставь подпись из следующего сообщения → «Опубликовать».`;
+    await tgRaw(b.token, "sendMessage", { chat_id: b.chat, text: head });
+    await tgRaw(b.token, "sendMessage", { chat_id: b.chat, text: caption || "(без подписи)" });
+  }
+  item.status = item.publish_id ? "draft_sent" : tg.ok ? "sent_tg" : "failed";
+  item.error = item.status === "failed" ? (item.tiktok_error || tg.description || "telegram error") : undefined;
   item.sent_at = new Date().toISOString();
   await env.DB.put(key, JSON.stringify(item), { expirationTtl: 60 * DAY });
-
-  const chat = await env.DB.get("admin:chat");
-  if (chat) {
-    await tgCall(env, "sendMediaGroup", { chat_id: chat, media: urls.map((u) => ({ type: "photo", media: u })) });
-    const head = code === "ok"
-      ? "✅ Черновик в TikTok готов. Открой уведомление в TikTok → поставь звук → «Опубликовать»."
-      : `⚠️ Не удалось отправить в TikTok (${item.error}). Слот пропущен, картинки выше, можно выложить вручную.`;
-    await tgCall(env, "sendMessage", { chat_id: chat, text: `${head}\n\nПодпись (зажми, чтобы скопировать):\n\n${caption}` });
-  }
 }
 
 async function tick(env, origin) {
@@ -177,6 +200,32 @@ export default {
     if (f !== null) return new Response(f, { headers: { "content-type": "text/plain; charset=utf-8" } });
 
     // OAuth: Босс открывает /auth?key=… один раз
+    if (p === "/setup-bot" || p === "/setup-bot/check") {
+      const cur = JSON.parse((await env.DB.get("ap:bot")) || "null");
+      if (p === "/setup-bot/check") {
+        if (!cur || !cur.token) return html(BOT_FORM);
+        if (!cur.chat) {
+          const up = await tgRaw(cur.token, "getUpdates", { allowed_updates: ["message"] });
+          const m = (up.result || []).map((u) => u.message).find((m) => m && m.text === `/start ${cur.code}`);
+          if (!m) return html(`<h1>Почти готово</h1><p>Бот ещё не получил Start. Откройте <a href="https://t.me/${cur.username}?start=${cur.code}" target="_blank">@${cur.username}</a>, нажмите <b>Start</b> (Запустить) и потом <a href="/setup-bot/check">проверьте ещё раз</a>.</p>`);
+          cur.chat = m.chat.id; await env.DB.put("ap:bot", JSON.stringify(cur));
+          await tgRaw(cur.token, "sendMessage", { chat_id: cur.chat, text: "🤖 Автопилот «Молодой успех» на связи. Сюда будут приходить готовые карусели в 9:00, 12:00, 15:30, 19:00 и 22:00." });
+        }
+        return html(`<h1>Готово ✅</h1><p>Бот @${cur.username} подключён, в Telegram пришло первое сообщение. Страницу можно закрыть.</p>`);
+      }
+      if (req.method === "POST") {
+        if (cur && cur.chat && !(await authed(url, env, req))) return html("<p>Бот уже подключён. Если нужно поменять, напишите Claude.</p>", 403);
+        const token = String((await req.formData()).get("token") || "").trim();
+        if (!/^\d+:[\w-]{20,}$/.test(token)) return html("<p>Похоже, вставлено не то. Ключ выглядит как 123456789:AAH… Вернитесь назад и вставьте ещё раз.</p>", 400);
+        const me = await tgRaw(token, "getMe");
+        if (!me.ok) return html("<p>Telegram не принял ключ. Скопируйте его из BotFather ещё раз.</p>", 400);
+        const code = crypto.randomUUID().slice(0, 8);
+        await env.DB.put("ap:bot", JSON.stringify({ token, username: me.result.username, code }));
+        return html(`<h1>Ключ сохранён ✅</h1><p><b>5.</b> Откройте бота <a href="https://t.me/${me.result.username}?start=${code}" target="_blank" style="font-size:20px">@${me.result.username}</a> и нажмите <b>Start</b> (Запустить).</p><p><b>6.</b> Затем нажмите: <a href="/setup-bot/check" style="font-size:20px">Проверить</a></p>`);
+      }
+      if (cur && cur.chat) return html(`<h1>Бот @${cur.username} уже подключён ✅</h1>`);
+      return html(BOT_FORM);
+    }
     if (p === "/setup") {
       const done = await ttCfg(env);
       if (req.method === "POST") {
@@ -244,11 +293,16 @@ export default {
         const items = []; for (const k of await listQueue(env)) items.push(JSON.parse(await env.DB.get(k)));
         const t = JSON.parse((await env.DB.get("ap:tt:token")) || "null");
         return json({ now: new Date().toISOString(), tt_keys: !!(await ttCfg(env)), tiktok: t ? { open_id: t.open_id, scope: t.scope, refresh_expires_at: t.refresh_expires_at } : null,
-          telegram_admin: !!(await env.DB.get("admin:chat")), items });
+          telegram: await (async () => { const b = await botCfg(env); return { bot: b.username || (b.token ? "secret" : null), chat: !!b.chat }; })(),
+          mode: (await env.DB.get("ap:mode")) || "telegram", items });
       }
       if (p === "/api/stats") return json(await stats(env));
       if (p === "/api/run-now" && req.method === "POST") { await tick(env, url.origin); return json({ ok: true }); }
-      if (p === "/api/test-tg" && req.method === "POST") return json(await tgAdmin(env, "🤖 Автопилот на связи. Сюда будут приходить черновики каруселей."));
+      if (p === "/api/mode" && req.method === "POST") {
+        const m = url.searchParams.get("mode"); if (!["telegram", "tiktok"].includes(m)) return json({ error: "mode" }, 400);
+        await env.DB.put("ap:mode", m); return json({ ok: true, mode: m });
+      }
+      if (p === "/api/test-tg" && req.method === "POST") return json(await tgAdmin(env, "🤖 Автопилот на связи."));
       return json({ error: "unknown" }, 404);
     }
     return new Response("not found", { status: 404 });
