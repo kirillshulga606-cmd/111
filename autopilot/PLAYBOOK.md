@@ -54,7 +54,7 @@
 1. `cd` в репозиторий `kirillshulga606-cmd/111` (клонируй, если нет), ветка `claude/project-thread-iy1xvu`, `git pull`.
 2. Аналитика (выше, коротко; подробно только в задаче 09:00). Выбери тему для своего слота: ротация рубрик по `log/topics.md` + выводы `log/insights.md` + сверка с реестром идей (ни одна идея не повторяется, герой только с новой идеей).
 3. Папка `runs/ДАТА/ЧЧММ-slug/` → `photos/`, `spec.json` (формат `examples/spec-example.json`, `photos_dir` не нужен), `caption` (2–3 строки + «Больше в Telegram, ссылка в шапке профиля») и 4–6 хэштегов. `id` = `ДАТА-ЧЧММ-slug` латиницей. `issue` = «№ NNN · ТЕМА» (номер = следующий по `log/topics.md`).
-4. `python3 engine/render.py runs/…/spec.json runs/…/out` → `ok: true`. Открой `out/contact.jpg` глазами: лица не закрыты текстом, кадры резкие, нет пустот. Правь `pos`, `top`, текст, рендери снова.
+4. `python3 engine/render.py runs/…/spec.json runs/…/out` → `ok: true`. Открой `out/contact.jpg` глазами: лица не закрыты текстом, кадры резкие, нет пустот. Правь `pos`, `top`, текст, рендери снова. Текст всегда прижат к низу (к крючку), фото сверху само обрезается так, чтобы текст на него не налазил (Босс 21.12).
 5. `python3 engine/upload.py runs/…/spec.json runs/…/out "ДАТА ЧЧ:ММ"` (время своего слота).
 6. Допиши строку в `log/topics.md` (с колонкой «идея одной фразой»), сохрани `runs/…/` (spec, SOURCES, out/jpg, contact), `git pull --rebase`, `git commit`, `git push`.
 7. Дождись времени слота (`sleep` кусками ≤ 9 минут) и сделай `curl -X POST {worker}/api/run-now`. Если уже позже слота, дёргай сразу. Проверь `GET /api/state`: статус `draft_sent`.

@@ -49,6 +49,9 @@ h1{{margin:0;text-shadow:0 2px 18px rgba(0,0,0,.75);font-family:{HDR};font-weigh
 p{{margin:0;word-spacing:0.06em}} b{{font-weight:700}}
 </style></head><body>"""
 GRID = "rgba(253,253,253,0.16)"
+# Босс 21.12: фото сверху, текст снизу и НЕ налазит на фото. Фото заканчивается
+# (уходит в чёрный) там, где начинается текст, поэтому его высота считается по тексту.
+FIT = """const ph=document.getElementById('ph'),tx=document.getElementById('txt');if(ph&&tx){const top=tx.getBoundingClientRect().top-%d;ph.style.height=Math.min(ph.offsetHeight,Math.max(600,Math.round(top/0.93)))+'px'}""" % OFF
 CHECK = """let bad=[];document.querySelectorAll('#zone *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>%d||r.bottom>%d||r.left<%d||r.top<%d))bad.push(e.tagName+':'+Math.round(r.right)+'x'+Math.round(r.bottom)+':'+(e.innerText||'').slice(0,25))});const im=[...document.images].filter(i=>!i.complete||!i.naturalWidth);if(im.length)bad.push('IMG_MISSING');document.title=bad.length?'BAD '+bad.slice(0,4).join(' | '):'OK'""" % (ZX + ZW + 1, ZY + ZH + 1, ZX - 1, ZY - 1)
 
 
@@ -71,7 +74,7 @@ def build(spec, out, ov=None):
     def bleed(name, pos, h, gray, cover=False):
         g = (f"rgba(6,6,6,.82) 0,rgba(6,6,6,.35) 10%,rgba(6,6,6,0) 20%,rgba(6,6,6,0) 50%,rgba(6,6,6,.92) 78%,{BLACK} 97%" if cover else
              f"rgba(6,6,6,.82) 0,rgba(6,6,6,.45) 9%,rgba(6,6,6,0) 18%,rgba(6,6,6,0) 58%,rgba(6,6,6,.9) 80%,{BLACK} 97%")
-        return (f'<div style="position:absolute;left:0;top:0;width:1080px;height:{h}px;overflow:hidden">{img(name, pos, gray)}{grid()}'
+        return (f'<div id="ph" style="position:absolute;left:0;top:0;width:1080px;height:{h}px;overflow:hidden">{img(name, pos, gray)}{grid()}'
                 f'<div style="position:absolute;inset:0;background:linear-gradient(180deg,{g})"></div></div>')
     def label(t): return f'<div style="font-family:{MONO};font-size:26px;letter-spacing:.1em;color:{GREY};text-shadow:0 0 6px #000,0 0 14px #000">{typo(t)}</div>'
     def H(t, size): return f'<h1 style="font-size:{size}px">{typo(t)}</h1>'
@@ -82,7 +85,7 @@ def build(spec, out, ov=None):
     def quote(t, size=40): return f'<div style="border-left:12px solid {GREEN};padding:4px 0 6px 30px;font-family:{HDR};font-weight:700;font-style:italic;font-size:{size}px;line-height:1.14;word-spacing:.1em">{lines(bwrap(t, 34))}</div>'
     def tease(t):
         t = t if "|" in t else bwrap(t, 34)
-        return (f'<div style="margin-top:auto;font-family:{HDR};font-style:italic;font-weight:700;font-size:36px;line-height:1.2;word-spacing:.1em;display:flex;align-items:flex-end;gap:16px">'
+        return (f'<div style="margin-top:14px;font-family:{HDR};font-style:italic;font-weight:700;font-size:36px;line-height:1.2;word-spacing:.1em;display:flex;align-items:flex-end;gap:16px">'
                 f'<span>{lines(t)}</span><span style="background:{GREEN};font-style:normal;padding:0 12px 3px">→</span></div>')
     def src(t): return f'<div style="position:absolute;right:0;top:78px;font-family:{MONO};font-size:20px;letter-spacing:.08em;color:{GREY};text-shadow:0 0 6px #000,0 0 12px #000">ФОТО: {typo(t.upper())}</div>'
     def spacer(h): return f'<div style="height:{h}px;flex:0 0 auto"></div>'
@@ -97,7 +100,7 @@ def build(spec, out, ov=None):
             f.write(HEAD + f'<div style="position:relative;width:1080px;height:1920px;background:{BLACK};color:{CREAM};font-family:Inter,sans-serif;overflow:hidden">'
                     f'<div style="position:absolute;left:0;top:{OFF}px;width:1080px;height:1920px">{bg}</div>'
                     f'<div id="zone" style="position:absolute;left:{ZX}px;top:{ZY}px;width:{ZW}px;height:{ZH}px;display:flex;flex-direction:column;gap:26px">{masthead()}{body}{foot(n)}</div></div>'
-                    f'<script>window.addEventListener("load",()=>{{{CHECK}}})</script></body></html>')
+                    f'<script>window.addEventListener("load",()=>{{{FIT}{CHECK}}})</script></body></html>')
 
     slides = spec["slides"]
     assert len(slides) == 5, "нужно ровно 5 смысловых слайдов (+ 6-й TG-финал добавляется сам)"
@@ -112,13 +115,18 @@ def build(spec, out, ov=None):
         bh = s.get("bleed", 1240 if cover else 1150)
         body = src(s.get("source", "")) if s.get("source") else ""
         body += spacer(top)
-        if s.get("logo"): body += logo(s["logo"])
-        if s.get("label"): body += label(s["label"])
-        body += H(s["head"], hs)
-        for p in s.get("paras", []): body += B(p, fs, nw)
-        if s.get("big"): body += big(s["big"], o.get("big_size", s.get("big_size", 130)))
-        if s.get("big_label"): body += label(s["big_label"])
-        if s.get("quote"): body += quote(s["quote"], o.get("quote_size", 40))
+        # Босс 21.12: мало текста -> блок опускается к крючку, без пустоты под описанием.
+        # top = верхний предел, свободное место уходит НАД заголовок (там фото).
+        body += '<div style="flex:1 1 0;min-height:0"></div>'
+        t = ""
+        if s.get("logo"): t += logo(s["logo"])
+        if s.get("label"): t += label(s["label"])
+        t += H(s["head"], hs)
+        for p in s.get("paras", []): t += B(p, fs, nw)
+        if s.get("big"): t += big(s["big"], o.get("big_size", s.get("big_size", 130)))
+        if s.get("big_label"): t += label(s["big_label"])
+        if s.get("quote"): t += quote(s["quote"], o.get("quote_size", 40))
+        body += f'<div id="txt" style="display:flex;flex-direction:column;gap:26px;flex:0 0 auto">{t}</div>'
         body += tease(s["hook"])
         page(i, body, bleed(s["photo"], s.get("pos", "50% 20%"), bh, s.get("grayscale", gray), cover))
     page(6, final_tg(GREEN, CREAM, GREY, HDR))
