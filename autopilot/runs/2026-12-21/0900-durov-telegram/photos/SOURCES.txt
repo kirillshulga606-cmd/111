@@ -1,0 +1,7 @@
+01-cover.jpg   photostock/durov/05, Wikimedia Commons (TechCrunch Disrupt)
+02-vk.jpg      photostock/durov/07, Wikimedia Commons
+03-stage.jpg   photostock/durov/04, Wikimedia Commons (TechCrunch Disrupt SF)
+04-rally.jpg   photostock/durov/03, Wikimedia Commons
+05-sticker.jpg photostock/durov/01, Wikimedia Commons
+telegram-logo.svg  simple-icons (cdn.jsdelivr.net/npm/simple-icons), цвет #26A5E4
+Факты: Telegram 1 млрд пользователей (Дуров, март 2025, Business Insider/AOL); Forbes ~$17.1 млрд (2025); уход из VK 2014 (Wikipedia/Insider).
