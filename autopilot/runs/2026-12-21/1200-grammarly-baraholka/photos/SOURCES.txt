@@ -1,0 +1,8 @@
+01-cover.jpg       forbes.ua/static/storage/originals/c/da/c6a43245244b8d99e28db1a65b289dac.jpg (Forbes Україна, надано пресслужбою Grammarly; Литвин слева в белом, Шевченко справа)
+02-lytvyn.jpg      forbes.ua/static/storage/originals/0/ce/f062f0c0f10feabe283169c079e38ce0.jpg (Forbes Україна, пресслужба Grammarly; Максим Литвин)
+03-shevchenko.jpg  forbes.ua/static/storage/originals/a/0c/12096dbd684fe798ac876c65e68880ca.jpg (Forbes Україна, пресслужба Grammarly; Алексей Шевченко)
+04-office.jpg      forbes.ua/static/storage/originals/c/e1/1406d23a0644c494a706a665829cfe1c.JPG (Forbes Україна, пресслужба Grammarly; офис с логотипом)
+05-team.jpg        forbes.ua/static/storage/originals/8/97/cb67f53d04a3d592485d253e8f396978.jpg (Forbes Україна, пресслужба Grammarly)
+grammarly-logo.svg simple-icons (cdn.jsdelivr.net/npm/simple-icons), цвет #15C39A
+Кто есть кто: подпись Forbes.ua «Алексей Шевченко (слева) и Максим Литвин» к c/18/19d1abd0...jpeg.
+Факты: Forbes Україна 21.01.2023 «Продавці впевненості» (forbes.ua/innovations/prodavtsi-vpevnenosti-...-21012023-11062): барахолка и ZX Spectrum, MyDropbox 2003 (~1000 вузов), почти все деньги в Grammarly, «одна попытка», «продаём уверенность», $29,95/мес, единорог 2019, раунд $200 млн 2021 при оценке $13 млрд, 30 млн пользователей в день.
