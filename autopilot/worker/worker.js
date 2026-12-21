@@ -325,6 +325,16 @@ export default {
         const m = url.searchParams.get("mode"); if (!["telegram", "tiktok"].includes(m)) return json({ error: "mode" }, 400);
         await env.DB.put("ap:mode", m); return json({ ok: true, mode: m });
       }
+      // текст Боссу в бот (отчёт 04:00): {text}, длинный режется на части ≤ 4000
+      if (p === "/api/notify" && req.method === "POST") {
+        const text = String(((await req.json().catch(() => ({}))) || {}).text || "").trim();
+        if (!text) return json({ error: "need text" }, 400);
+        const parts = []; let rest = text;
+        while (rest.length > 4000) { let cut = rest.lastIndexOf("\n", 4000); if (cut < 1000) cut = 4000; parts.push(rest.slice(0, cut)); rest = rest.slice(cut).replace(/^\n+/, ""); }
+        parts.push(rest);
+        const res = []; for (const t of parts) res.push(await tgAdmin(env, t));
+        return json({ ok: res.every((r) => r.ok), parts: parts.length, error: (res.find((r) => !r.ok) || {}).description });
+      }
       if (p === "/api/test-tg" && req.method === "POST") return json(await tgAdmin(env, "🤖 Автопилот на связи."));
       return json({ error: "unknown" }, 404);
     }

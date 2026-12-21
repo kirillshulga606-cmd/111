@@ -65,6 +65,12 @@ await w.fetch(new Request("https://ap.example.workers.dev/api/queue?key=s", { me
 await w.fetch(new Request("https://ap.example.workers.dev/api/run-now?key=s", { method: "POST" }), envS);
 const mg = calls.find((c) => c[0].includes("sendMediaGroup"));
 t(mg && mg[1] instanceof FormData && JSON.parse(mg[1].get("media"))[0].type === "document", "png as documents");
+// отчёт текстом в бот: длинный режется
+calls.length = 0;
+const nt = await (await w.fetch(new Request("https://ap.example.workers.dev/api/notify?key=s", { method: "POST", body: JSON.stringify({ text: ("строка отчёта\n").repeat(700) }) }), envS)).json();
+const sm = calls.filter((c) => c[0].includes("sendMessage"));
+t(nt.ok && nt.parts === 3 && sm.length === 3 && sm.every((c) => JSON.parse(c[1]).text.length <= 4000 && JSON.parse(c[1]).chat_id === 777), "notify split " + JSON.stringify(nt));
+t((await w.fetch(new Request("https://ap.example.workers.dev/api/notify", { method: "POST", body: "{\"text\":\"x\"}" }), envS)).status === 403, "notify needs key");
 const rb = await (await w.fetch(new Request("https://ap.example.workers.dev/api/bot-rebind?key=s", { method: "POST" }), envS)).json();
 t(rb.ok && rb.start.includes("ap_test_bot?start=") && !JSON.parse(store.get("ap:bot")).chat, "rebind");
 console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);
