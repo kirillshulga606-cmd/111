@@ -227,7 +227,7 @@ export default {
           const m = (up.result || []).map((u) => u.message).find((m) => m && m.text === `/start ${cur.code}`);
           if (!m) return html(`<h1>Почти готово</h1><p>Бот ещё не получил Start. Откройте <a href="https://t.me/${cur.username}?start=${cur.code}" target="_blank">@${cur.username}</a>, нажмите <b>Start</b> (Запустить) и потом <a href="/setup-bot/check">проверьте ещё раз</a>.</p>`);
           cur.chat = m.chat.id; await env.DB.put("ap:bot", JSON.stringify(cur));
-          await tgRaw(cur.token, "sendMessage", { chat_id: cur.chat, text: "🤖 Автопилот «Молодой успех» на связи. Сюда будут приходить готовые карусели в 9:00, 12:00, 15:30, 19:00 и 22:00." });
+          await tgRaw(cur.token, "sendMessage", { chat_id: cur.chat, text: "🤖 Автопилот «Молодой успех» на связи. Сюда будут приходить готовые карусели в 1:00, 12:00, 15:30, 19:00 и 22:00." });
         }
         return html(`<h1>Готово ✅</h1><p>Бот @${cur.username} подключён, в Telegram пришло первое сообщение. Страницу можно закрыть.</p>`);
       }
@@ -324,6 +324,16 @@ export default {
       if (p === "/api/mode" && req.method === "POST") {
         const m = url.searchParams.get("mode"); if (!["telegram", "tiktok"].includes(m)) return json({ error: "mode" }, 400);
         await env.DB.put("ap:mode", m); return json({ ok: true, mode: m });
+      }
+      // короткий текст Боссу в тот же бот (отчёт 04:00): {text, silent}; длинный режется на части до 4000
+      if (p === "/api/notify" && req.method === "POST") {
+        const body = (await req.json().catch(() => ({}))) || {}; const text = String(body.text || "").trim();
+        if (!text) return json({ error: "need text" }, 400);
+        const parts = []; let rest = text;
+        while (rest.length > 4000) { let cut = rest.lastIndexOf("\n", 4000); if (cut < 1000) cut = 4000; parts.push(rest.slice(0, cut)); rest = rest.slice(cut).replace(/^\n+/, ""); }
+        parts.push(rest);
+        const res = []; for (const t of parts) res.push(await tgAdmin(env, t, { disable_notification: !!body.silent }));
+        return json({ ok: res.every((r) => r.ok), parts: parts.length, error: (res.find((r) => !r.ok) || {}).description });
       }
       if (p === "/api/test-tg" && req.method === "POST") return json(await tgAdmin(env, "🤖 Автопилот на связи."));
       return json({ error: "unknown" }, 404);

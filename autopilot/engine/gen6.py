@@ -1,7 +1,7 @@
-"""Автопилот «Молодой успех»: карусель из 6 слайдов по JSON-спеке.
+"""Автопилот «Молодой успех»: карусель по JSON-спеке: 4-8 смысловых слайдов + Telegram-финал.
 
 Стиль 1:1 с ручными выпусками (№021 Бутерин): 9:16 1080x1920, фото сверху в чёрный,
-мастхед, зелёные выделения, крючок со стрелкой, 6-й слайд = единый Telegram-финал.
+мастхед, зелёные выделения, крючок со стрелкой, последний слайд = Telegram-финал.
 
 usage: python3 gen6.py SPEC.json OUT_HTML_DIR [OVERRIDES_JSON]
 SPEC: см. autopilot/examples/spec-example.json и PLAYBOOK.md.
@@ -15,7 +15,7 @@ from final_tg import final_tg
 CREAM, BLACK, GREEN, GREY = "#FDFDFD", "#060606", "#016030", "#BDBDBD"
 ZX, ZY, ZW, ZH = 70, 270, 830, 1330   # рабочая зона TikTok (Босс 15.12: всё ниже)
 OFF = 110
-TOTAL = 6                             # Босс 20.12: всегда 6 слайдов, 5 по смыслу + TG-финал
+MIN_S, MAX_S = 4, 8                   # Босс 22.12: число слайдов свободное; финал добавляется сам (Telegram-альбом до 10)
 NB = "\u00a0"
 HDR = "'Inter Display','Inter',sans-serif"; MONO = "'JetBrains Mono',monospace"
 
@@ -59,6 +59,9 @@ def build(spec, out, ov=None):
     ov = ov or {}
     ph = spec["photos_dir"]
     issue = spec.get("issue", "")
+    slides = spec["slides"]
+    assert MIN_S <= len(slides) <= MAX_S, f"нужно {MIN_S}-{MAX_S} смысловых слайдов (+ TG-финал добавляется сам)"
+    TOTAL = len(slides) + 1
     os.makedirs(out, exist_ok=True)
 
     def masthead():
@@ -102,8 +105,6 @@ def build(spec, out, ov=None):
                     f'<div id="zone" style="position:absolute;left:{ZX}px;top:{ZY}px;width:{ZW}px;height:{ZH}px;display:flex;flex-direction:column;gap:26px">{masthead()}{body}{foot(n)}</div></div>'
                     f'<script>window.addEventListener("load",()=>{{{FIT}{CHECK}}})</script></body></html>')
 
-    slides = spec["slides"]
-    assert len(slides) == 5, "нужно ровно 5 смысловых слайдов (+ 6-й TG-финал добавляется сам)"
     gray = spec.get("grayscale", False)
     for i, s in enumerate(slides, 1):
         o = ov.get(str(i), {})
@@ -129,7 +130,8 @@ def build(spec, out, ov=None):
         body += f'<div id="txt" style="display:flex;flex-direction:column;gap:26px;flex:0 0 auto">{t}</div>'
         body += tease(s["hook"])
         page(i, body, bleed(s["photo"], s.get("pos", "50% 20%"), bh, s.get("grayscale", gray), cover))
-    page(6, final_tg(GREEN, CREAM, GREY, HDR))
+    fin = spec.get("final") or {}
+    page(TOTAL, final_tg(GREEN, CREAM, GREY, HDR, fin.get("head") and typo(fin["head"]), fin.get("text") and lines(bwrap(fin["text"], 36))))
 
 
 if __name__ == "__main__":
