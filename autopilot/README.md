@@ -4,9 +4,9 @@
 Работает без компьютера Босса и бесплатно.
 
 ```
-каждый вечер 23:10  облачная задача Claude  → аналитика → 5 каруселей на завтра → воркер (очередь + JPG)
-каждые 10 минут     Cloudflare-воркер       → наступил слот → черновик в TikTok + превью в Telegram
-Босс                                         → уведомление TikTok → звук → «Опубликовать»
+за 45 минут до слота  облачная задача Claude  → одна карусель → воркер (очередь + JPG)
+в момент слота        POST /api/run-now       → воркер → Zernio → пост в TikTok (фото, описание, музыка от TikTok)
+04:00                 облачная задача Claude  → анализ цифр → отчёт в Telegram
 ```
 
 | Файл | Что делает |
@@ -48,10 +48,14 @@
 
 ## API воркера (ключ: заголовок X-AP-Key)
 `PUT /api/img?id=&n=01` (JPEG) · `POST /api/queue` `{id, slot(UTC ISO), n:<число слайдов>, title, caption}` · `POST /api/cancel?slot=` ·
-`GET /api/state` · `GET /api/stats` · `PUT /api/file?path=/m/…txt` · `POST /api/run-now` · `POST /api/test-tg`
+`GET /api/state` · `GET /api/stats` · `PUT /api/file?path=/m/…txt` · `POST /api/run-now` · `POST /api/post-now?id=` (опубликовать или обновить статус, `&tg=1` = при неудаче в бот) · `POST /api/mode?mode=auto|telegram` · `POST /api/test-tg`
 
 
 ## Подключение (20.12, упрощено)
 Ключи TikTok Босс вставляет на https://molodoy-autopilot.vesch-ua.workers.dev/setup (хранятся в KV ap:cfg), кнопка сразу ведёт на вход в TikTok.
 API воркера: заголовок X-AP-Key = api_key из autopilot/config.json (в воркере только его SHA-256). Секрет сети в настройках Claude не нужен.
 Повторный вход в TikTok: POST /api/connect-link → разовая ссылка /connect?t=… (3 ч).
+
+## Автопубликация (22.12)
+Zernio (zernio.com, бесплатный тариф) подключён к @molodoy.uspeh. Ключ Босс вставляет на `/setup-post` воркера (KV `ap:zer`), в репозитории его нет.
+Режим `auto`: успешный пост в Telegram не дублируется; при ошибке карусель уходит в бот. Вернуть ручную выкладку: `POST /api/mode?mode=telegram`.

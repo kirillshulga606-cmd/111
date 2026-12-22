@@ -73,4 +73,37 @@ t(nt.ok && nt.parts === 3 && sm.length === 3 && sm.every((m) => m.text.length <=
 t((await w.fetch(new Request("https://ap.example.workers.dev/api/notify", { method: "POST", body: "{\"text\":\"x\"}" }), envS)).status === 403, "notify needs key");
 const rb = await (await w.fetch(new Request("https://ap.example.workers.dev/api/bot-rebind?key=s", { method: "POST" }), envS)).json();
 t(rb.ok && rb.start.includes("ap_test_bot?start=") && !JSON.parse(store.get("ap:bot")).chat, "rebind");
+// автопубликация через Zernio
+{
+  const E = { DB, AP_SECRET: "s", BOT_TOKEN: "b" }, q = (path, init) => w.fetch(new Request("https://ap.example.workers.dev" + path, init), E);
+  const old = globalThis.fetch; let fail = false, zc = [];
+  globalThis.fetch = async (u, o = {}) => { u = String(u); if (!u.startsWith("https://zernio.com/")) return old(u, o); zc.push([u, o]);
+    const R = (b, s) => new Response(JSON.stringify(b), { status: s || 200 });
+    if (u.endsWith("/accounts")) return R({ accounts: o.headers.Authorization.includes("good") ? [{ _id: "acc1", platform: "tiktok", username: "@molodoy.uspeh" }] : [{ _id: "x", platform: "tiktok", username: "evil" }] });
+    if (fail) return R({ post: { _id: "zf", status: "failed", platforms: [{ status: "failed", errorMessage: "nope" }] } }, 207);
+    return R({ post: { _id: "z1", status: "published", platforms: [{ status: "published", platformPostUrl: "https://tt/1" }] } }, 201); };
+  const form = (k) => { const f = new FormData(); f.set("key", k); return { method: "POST", body: f }; };
+  t((await q("/setup-post")).status === 200, "post form");
+  t((await q("/setup-post", form("evil_key_1234567890"))).status === 400 && !store.has("ap:zer"), "foreign key refused");
+  t((await q("/setup-post", form("good_key_1234567890"))).status === 200 && JSON.parse(store.get("ap:zer")).account === "acc1", "key saved");
+  t((await (await q("/api/mode?key=s&mode=auto", { method: "POST" })).json()).ok, "mode auto");
+  const add = (id, ago) => q("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id, slot: new Date(Date.now() - ago).toISOString(), n: 7, title: "T", caption: "cap #x" }) });
+  const item = async (id) => (await (await q("/api/state?key=s")).json()).items.find((i) => i.id === id);
+  await add("a1", 5000); zc = []; calls.length = 0; await q("/api/run-now?key=s", { method: "POST" });
+  const zp = () => zc.filter((c) => c[0].endsWith("/posts")), b = JSON.parse(zp()[0][1].body), a1 = await item("a1");
+  t(zp().length === 1 && zp()[0][1].headers["Idempotency-Key"] === "ap-a1" && b.mediaItems.length === 7 && b.tiktokSettings.auto_add_music === true && !b.tiktokSettings.musicSoundInfo && b.tiktokSettings.description === "cap #x", "zernio body");
+  t(a1.tt.url === "https://tt/1" && a1.status === "published" && !calls.length, "auto published, nothing to tg " + JSON.stringify(a1));
+  zc = []; await q("/api/post-now?key=s&id=a1", { method: "POST" });
+  t(zc.length === 1 && zc[0][0].endsWith("/posts/z1") && !zc[0][1].body, "post-now does not post twice");
+  fail = true; await add("a2", 4000); calls.length = 0; await q("/api/run-now?key=s", { method: "POST" });
+  const a2 = await item("a2");
+  t(a2.status === "sent_tg" && a2.tt.error === "nope" && calls.some((c) => String(c[1]).includes("выложи вручную")), "fallback to manual " + JSON.stringify(a2));
+  zc = []; await q("/api/post-now?key=s&id=a2", { method: "POST" });
+  t(zc.length === 1 && zc[0][0].endsWith("/posts/zf/retry"), "failed post is retried, not duplicated");
+  zc = []; calls.length = 0; const tgr = await (await q("/api/post-now?key=s&id=a2&tg=1", { method: "POST" })).json();
+  t(tgr.status === "sent_tg" && zc.length === 1 && calls.some((c) => c[0].includes("sendMediaGroup")), "late failure -> tg " + JSON.stringify(tgr));
+  t(!JSON.stringify(await (await q("/api/state?key=s")).json()).includes("good_key"), "key never exposed");
+  t((await q("/api/post-now?id=a1", { method: "POST" })).status === 403, "post-now needs auth");
+  globalThis.fetch = old;
+}
 console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);

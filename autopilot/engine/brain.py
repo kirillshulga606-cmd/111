@@ -139,7 +139,7 @@ def link(posts, rows):
             continue
         hits = []
         for pid, p in posts.items():
-            if p.get("video_id") or p.get("send_status") != "sent_tg":
+            if p.get("video_id") or p.get("send_status") not in ("sent_tg", "published"):
                 continue
             own = norm(p.get("caption"))
             k = min(40, len(cap), len(own))
