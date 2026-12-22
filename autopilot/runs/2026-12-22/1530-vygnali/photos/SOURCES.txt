@@ -1,0 +1,6 @@
+01-cover.jpg    коллаж (make.py): photostock/musk/02, altman/04 (TechCrunch Disrupt 2017), dorsey/05, kalanick/02, Wikimedia Commons
+02-musk.jpg     photostock/musk/07, Wikimedia Commons
+03-dorsey.jpg   photostock/dorsey/02, Wikimedia Commons
+04-kalanick.jpg photostock/kalanick/04, Wikimedia Commons (Global Entrepreneurship Summit 2016)
+05-altman.jpg   photostock/altman/02, Wikimedia Commons
+Факты: Маск, отставка из X.com/PayPal в сентябре 2000 в свадебной поездке, eBay $1,5 млрд, ~$180 млн (snopes.com/fact-check/was-elon-musk-fired-from-paypal, foxbusiness.com); Дорси, уволен советом в 2008, Square через год, возвращение в 2015 (fortune.com/2015/09/30, irishtimes.com, foxbusiness.com); Каланик, июнь 2017 под давлением инвесторов, продал акции >$2,5 млрд в 2019 (cnbc.com, nbcnews.com, foxbusiness.com), робототехническая Atoms в марте 2026 (thenextweb.com); Альтман, 17-22.11.2023, Google Meet, 747 из 770 (Wikipedia: Removal of Sam Altman from OpenAI).
