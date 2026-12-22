@@ -9,6 +9,7 @@ import os, sys, json, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import brain
 import photo_registry
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,11 +32,15 @@ def main(spec_path, out, slot_local):
     rep = json.load(open(os.path.join(out, "report.json")))
     if not rep["ok"]:
         sys.exit("карусель не прошла проверку зоны, не отправляю")
+    bad = brain.problems(spec)
+    if bad:
+        sys.exit("нет маркетинговой разметки, не отправляю (см. PLAYBOOK, раздел «Память»):\n" + "\n".join(bad))
     # Босс 22.12: ни одного фото, которое уже было в любом выпуске
     if photo_registry.check_spec(spec_path):
         sys.exit("в карусели есть уже использованные фото, не отправляю: замени кадры и собери заново")
     cid = spec["id"]
-    for n in range(1, 7):
+    total = len(spec["slides"]) + 1
+    for n in range(1, total + 1):
         with open(os.path.join(out, "jpg", f"{n:02d}.jpg"), "rb") as f:
             print(call("PUT", f"/api/img?id={cid}&n={n:02d}", f.read(), "image/jpeg"))
         # полное качество для Telegram (Босс 20.12: «отправляй файлом»)
@@ -44,7 +49,7 @@ def main(spec_path, out, slot_local):
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
     caption = spec.get("caption", "").strip()
     tags = " ".join(spec.get("hashtags", []))
-    item = {"id": cid, "slot": slot.astimezone(ZoneInfo("UTC")).isoformat(), "n": 6,
+    item = {"id": cid, "slot": slot.astimezone(ZoneInfo("UTC")).isoformat(), "n": total,
             "title": spec.get("title", "")[:89], "caption": (caption + "\n\n" + tags).strip(),
             "rubric": spec.get("rubric"), "topic": spec.get("topic"), "slot_local": slot_local, "png": True}
     print(call("POST", "/api/queue", json.dumps(item).encode()))
