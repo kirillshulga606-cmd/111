@@ -1,6 +1,6 @@
 # Автопилот TikTok @molodoy.uspeh
 
-5 каруселей в день (09:00, 12:00, 15:30, 19:00, 22:00 по Кишинёву), по 6 слайдов в утверждённом стиле.
+5 каруселей в день (01:00, 12:00, 15:30, 19:00, 22:00 по Кишинёву), по 5-9 слайдов в утверждённом стиле.
 Работает без компьютера Босса и бесплатно.
 
 ```
@@ -12,8 +12,9 @@
 | Файл | Что делает |
 |---|---|
 | `PLAYBOOK.md` | инструкция для ежевечерней задачи Claude: правила стиля, фото, тесты |
-| `engine/gen6.py` | JSON-спека → 6 HTML-слайдов (6-й = единый Telegram-финал) |
+| `engine/gen6.py` | JSON-спека → 5-9 HTML-слайдов (последний = Telegram-финал под тему) |
 | `engine/render.py` | рендер, автоподгонка под безопасную зону TikTok, JPG 1080×1920, контакт-лист |
+| `engine/brain.py` | база каруселей, история цифр, сравнение с аккаунтом, правила и отчёт (`test_brain.py` = проверка) |
 | `engine/upload.py` | отправить карусель в очередь воркера на слот |
 | `worker/worker.js` | Cloudflare-воркер: хранение картинок, расписание, TikTok API, Telegram, статистика |
 | `log/` | история тем, выводы тестов |
@@ -46,7 +47,7 @@
 - Ежевечерняя задача (23:10 Кишинёв, новая сессия) с промтом «Выполни autopilot/PLAYBOOK.md».
 
 ## API воркера (ключ: заголовок X-AP-Key)
-`PUT /api/img?id=&n=01` (JPEG) · `POST /api/queue` `{id, slot(UTC ISO), n:6, title, caption}` · `POST /api/cancel?slot=` ·
+`PUT /api/img?id=&n=01` (JPEG) · `POST /api/queue` `{id, slot(UTC ISO), n:<число слайдов>, title, caption}` · `POST /api/cancel?slot=` ·
 `GET /api/state` · `GET /api/stats` · `PUT /api/file?path=/m/…txt` · `POST /api/run-now` · `POST /api/test-tg`
 
 

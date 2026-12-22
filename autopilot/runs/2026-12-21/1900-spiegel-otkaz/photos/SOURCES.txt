@@ -1,0 +1,7 @@
+01-cover.jpg   people.com/thmb/UErN4TGbFX5YwI1ykq6UcAxHgmM=/4000x0/.../miranda-kerr-evan-spiegel-5-245e249210a34f798ece00127d2be876.jpg (People; Шпигель на сцене на фоне логотипа Snapchat)
+02-start.jpg   cdn.i-scmp.com/sites/default/files/d8/images/canvas/2023/12/13/f48861e7-9437-40eb-a7ed-8915f16c3c09_175c590a.jpg (SCMP; Бобби Мёрфи и Эван Шпигель, ранние годы)
+03-zuck.jpg    photostock/zuckerberg/05, Wikimedia Commons (Цукерберг на фоне экрана facebook)
+04-disrupt.jpg photostock/spiegel/06, Wikimedia Commons (TechCrunch Disrupt SF 2013)
+05-stage.jpg   static.time.com/v3/assets/bltea6093859af6183b/blt0576eae97a7db883/698a350cb3fce350850c9983/GettyImages-1241362026.jpg (TIME / Getty)
+Bing-поиск: engine/find_photos.py "Evan Spiegel Snapchat" (Commons 429, браузер Босса не подключён).
+Факты: WSJ 11.2013 через entrepreneur.com/science-technology/report-snapchats-23-year-old-ceo-said-no-to-3-billion/229934 (отказ от $3 млрд наличными в 23); Picaboo июль 2011, Стэнфорд (Wikipedia Timeline of Snapchat, marketrealist.com/p/snapchat-history-timeline); самый молодой миллиардер в 25 (Forbes 2015, yahoo «The rise of Snap CEO Evan Spiegel»); IPO 02.03.2017 по $17, оценка ~$24 млрд (Reuters/CNBC); Poke от Facebook 12.2012.

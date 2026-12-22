@@ -33,11 +33,11 @@ def main(spec_path, out):
     spec = json.load(open(spec_path))
     spec.setdefault("photos_dir", os.path.join(os.path.dirname(os.path.abspath(spec_path)), "photos"))
     tmp = tempfile.mkdtemp(prefix="ap-html-")
-    ov, status = {}, {}
+    ov, status, total = {}, {}, len(spec["slides"]) + 1
     for attempt in range(14):
         gen6.build(spec, tmp, ov)
         bad = []
-        for n in range(1, 7):
+        for n in range(1, total + 1):
             t = check(os.path.join(tmp, f"{n:02d}.html"))
             status[n] = t
             if t != "OK":
@@ -47,7 +47,7 @@ def main(spec_path, out):
         for n in bad:
             if "IMG_MISSING" in status[n]:
                 continue
-            s = spec["slides"][n - 1] if n <= 5 else {}
+            s = spec["slides"][n - 1] if n < total else {}
             o = ov.setdefault(str(n), {})
             top = o.get("top", s.get("top", 330 if n == 1 else 400))
             if top > 140:
@@ -61,14 +61,14 @@ def main(spec_path, out):
     os.makedirs(os.path.join(out, "png"), exist_ok=True)
     os.makedirs(os.path.join(out, "jpg"), exist_ok=True)
     thumbs = []
-    for n in range(1, 7):
+    for n in range(1, total + 1):
         png = os.path.join(out, "png", f"slide-{n:02d}.png")
         shot(os.path.join(tmp, f"{n:02d}.html"), png)
         im = Image.open(png).convert("RGB")
         assert im.size == (2160, 3840), f"slide {n}: size {im.size}"
         im.resize((1080, 1920), Image.LANCZOS).save(os.path.join(out, "jpg", f"{n:02d}.jpg"), quality=92, subsampling=0)
         thumbs.append(im.resize((360, 640)))
-    sheet = Image.new("RGB", (360 * 6 + 50, 660), (30, 30, 30))
+    sheet = Image.new("RGB", (368 * total + 12, 660), (30, 30, 30))
     for i, t in enumerate(thumbs):
         sheet.paste(t, (10 + i * 368, 10))
     sheet.save(os.path.join(out, "contact.jpg"), quality=85)
