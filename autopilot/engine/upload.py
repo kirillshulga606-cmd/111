@@ -1,12 +1,15 @@
 """Отправить готовую карусель в очередь воркера на слот по Кишинёву.
 
 usage: python3 upload.py SPEC.json OUT_DIR "2026-12-21 09:00"
+Перед отправкой сверяет фото с реестром (photo_registry.py): повтор = отказ. После отправки дописывает их в реестр.
 Ключ: переменная AP_SECRET или api_key из autopilot/config.json (заголовок X-AP-Key).
 Адрес воркера: AP_URL (по умолчанию из autopilot/config.json).
 """
 import os, sys, json, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
+import photo_registry
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(HERE, "..", "config.json")))
@@ -28,6 +31,9 @@ def main(spec_path, out, slot_local):
     rep = json.load(open(os.path.join(out, "report.json")))
     if not rep["ok"]:
         sys.exit("карусель не прошла проверку зоны, не отправляю")
+    # Босс 22.12: ни одного фото, которое уже было в любом выпуске
+    if photo_registry.check_spec(spec_path):
+        sys.exit("в карусели есть уже использованные фото, не отправляю: замени кадры и собери заново")
     cid = spec["id"]
     for n in range(1, 7):
         with open(os.path.join(out, "jpg", f"{n:02d}.jpg"), "rb") as f:
@@ -42,6 +48,7 @@ def main(spec_path, out, slot_local):
             "title": spec.get("title", "")[:89], "caption": (caption + "\n\n" + tags).strip(),
             "rubric": spec.get("rubric"), "topic": spec.get("topic"), "slot_local": slot_local, "png": True}
     print(call("POST", "/api/queue", json.dumps(item).encode()))
+    photo_registry.add_spec(spec_path)
 
 
 if __name__ == "__main__":
