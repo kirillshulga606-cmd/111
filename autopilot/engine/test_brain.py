@@ -41,4 +41,12 @@ t = b.report({"found": ["x"], "changed": [], "plan": []}, res)
 assert "Проанализировано: 1" in t and "Существенных изменений нет" in t and "—" not in t
 assert "не выполнен: сеть" in b.report({"error": "сеть"}, res)
 assert b.problems({"slides": []}), "без разметки нельзя"
+import cover as c
+spec = lambda heroes, head, faces=(): {"heroes": heroes, "slides": [{"head": head, "faces": [{"name": n} for n in faces]}]}
+assert c.problems(spec(["Маск"], "В 12 ЛЕТ ОН<br>ПРОДАЛ ИГРУ")), "«он» вместо имени нельзя"
+assert not c.problems(spec(["Маск"], "КАК <span class=\"hl\">Маска</span> ВЫГНАЛИ")), "падеж разрешён"
+assert c.problems(spec(["Безос", "Маск"], "БЕЗОС И МАСК", ["Безос"])), "на обложке не все герои"
+assert not c.problems(spec(["Безос", "Маск"], "БЕЗОС И МАСК", ["Безос", "Маск"]))
+assert not c.problems(spec([], "NIKE И APPLE")) and c.problems({"slides": []}), "людей нет: heroes пустой, но указан"
+assert {r["id"]: r for r in json.load(open(os.path.join(b.ROOT, "log", "db", "knowledge.json")))["rules"]}["R11"]["status"] == "keep", "правило Босса не отменяется"
 print("ok")
