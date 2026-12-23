@@ -1,10 +1,10 @@
 """Обложка «все герои вместе» (Босс 23.12): вертикальные полосы с лицами, как в выпусках №006-020.
 
 usage: python3 cover.py SPEC.json      собрать photos/<slides[0].photo> из slides[0].faces
-       python3 cover.py check SPEC.json  проверить правило обложки (имена в заголовке, все герои в кадре)
+       python3 cover.py check SPEC.json  проверить правило: все герои на обложке, имя каждого в заголовке его слайда
 
 В SPEC.json:
-  "heroes": ["Безос", "Маск", "Хуанг"]          все люди карусели, как они названы в заголовке; [] = людей в карусели нет
+  "heroes": ["Безос", "Маск", "Хуанг"]          все люди карусели, как они названы в заголовках; [] = людей в карусели нет
   slides[0]: "photo": "01-cover.jpg", "pos": "50% 0%",
              "faces": [{"name": "Безос", "photo": "c-bezos.jpg", "head": [x0, y0, x1, y1]}, ...]
 head = голова в пикселях исходника: левый край, макушка, правый край, подбородок. Исходники лежат в photos/.
@@ -33,9 +33,13 @@ def problems(spec):
     heroes, first = spec.get("heroes"), spec["slides"][0] if spec.get("slides") else {}
     if not isinstance(heroes, list):
         return ["heroes: список всех людей карусели (Босс 23.12); если людей нет, []"]
-    bad = [f"обложка: в крупном заголовке нет имени «{h}» (Босс 23.12)" for h in heroes if not named(h, first.get("head", ""))]
+    if len(heroes) == 1:
+        bad = [] if named(heroes[0], first.get("head", "")) else [f"обложка: в крупном заголовке нет имени «{heroes[0]}» (Босс 23.12)"]
+    else:                                                    # обложка общая («5 миллиардеров о…»), имена на слайдах героев
+        inner = [s.get("head", "") for s in spec["slides"][1:]]
+        bad = [f"нет слайда, где «{h}» назван в крупном заголовке (Босс 23.12)" for h in heroes if not any(named(h, x) for x in inner)]
     if len(heroes) > MAX_HEROES:
-        bad.append(f"heroes: не больше {MAX_HEROES} героев, иначе имена не помещаются в заголовок")
+        bad.append(f"heroes: не больше {MAX_HEROES} героев, иначе лица на обложке мелкие")
     if len(heroes) > 1:
         faces = [f.get("name") for f in first.get("faces", [])]
         if sorted(faces) != sorted(heroes):

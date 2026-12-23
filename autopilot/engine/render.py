@@ -52,7 +52,9 @@ def main(spec_path, out):
             s = spec["slides"][n - 1] if n < total else {}
             o = ov.setdefault(str(n), {})
             top = o.get("top", s.get("top", 330 if n == 1 else 400))
-            if top > 140:
+            if "H1_WIDE" in status[n]:                     # строка заголовка шире безопасной зоны: только шрифт
+                o["head_size"] = o.get("head_size", s.get("head_size", 62 if n == 1 else 70)) - 4
+            elif top > 140:
                 o["top"] = max(120, top - 70)
             else:
                 o["head_size"] = o.get("head_size", s.get("head_size", 62 if n == 1 else 70)) - 4

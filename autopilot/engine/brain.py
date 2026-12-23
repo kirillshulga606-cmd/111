@@ -342,7 +342,7 @@ def problems(spec):
         bad.append(f"meta.experiment: null или один из {sorted(exps)}")
     if not (spec.get("final") or {}).get("head") or not (spec.get("final") or {}).get("text"):
         bad.append("final.head и final.text: финал про Telegram, связанный с темой карусели (Босс 22.12)")
-    return bad + cover.problems(spec)                       # имена в заголовке, все герои в кадре (Босс 23.12)
+    return bad + cover.problems(spec)                       # все герои на обложке, имена в заголовках (Босс 23.12)
 
 
 # ── отчёт ────────────────────────────────────────────────────
