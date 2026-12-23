@@ -133,6 +133,66 @@ async function ttPost(env, path, body) {
   return r.json();
 }
 
+// ── Автопубликация через Zernio (бесплатно, без ПК): ключ Босс вставляет на /setup-post, хранится в KV ap:zer ──
+const ZER = "https://zernio.com/api/v1", TT_USER = "molodoy.uspeh";
+async function zer(key, path, body, idem) {
+  const r = await fetch(ZER + path, { method: body ? "POST" : "GET", headers: { Authorization: `Bearer ${key}`, "content-type": "application/json", ...(idem ? { "Idempotency-Key": idem } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); j.http = r.status; return j;
+}
+async function zerAccount(key) {
+  const j = await zer(key, "/accounts"); if (j.http !== 200) return { error: `ключ не принят (${j.http})` };
+  const a = (j.accounts || []).find((x) => x.platform === "tiktok" && String(x.username || "").replace(/^@/, "").toLowerCase() === TT_USER);
+  return a ? { account: a._id } : { error: `в Zernio не найден TikTok @${TT_USER}` };
+}
+function zerResult(j, old = {}) {
+  const post = j.post || j, pl = (post.platforms || [])[0] || {};
+  return { id: post._id || j.existingPostId || old.id, status: pl.status || post.status || (j.http >= 400 ? "failed" : "unknown"), url: pl.platformPostUrl || old.url,
+    error: pl.errorMessage || (j.http >= 400 ? `${j.http}: ${j.error || j.message || ""}` : undefined) };
+}
+async function zerPost(env, origin, item) {
+  const c = JSON.parse((await env.DB.get("ap:zer")) || "null"); if (!c) return { status: "failed", error: "Zernio не подключён" };
+  if (zerRefused(item.tt) && item.music) { item.music_refused = item.music; item.music = null; item.tt = null; } // звук не приняли: тот же пост с музыкой от TikTok
+  if (item.tt && item.tt.id) return zerResult(await zer(c.key, `/posts/${item.tt.id}${item.tt.status === "failed" ? "/retry" : ""}`, item.tt.status === "failed" ? {} : undefined), item.tt);
+  const track = item.music || null; // {id} трека, если задан в очереди; иначе музыку подбирает сам TikTok (Босс 22.12: топ-100 не брать)
+  const body = { content: (item.title || "").slice(0, 89), publishNow: true, platforms: [{ platform: "tiktok", accountId: c.account }],
+    mediaItems: Array.from({ length: item.n }, (_, i) => ({ type: "image", url: `${origin}/m/${item.id}/${String(i + 1).padStart(2, "0")}.jpg` })),
+    tiktokSettings: { privacy_level: item.private ? "SELF_ONLY" : "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), ...(track ? { musicSoundInfo: { musicSoundId: track.id } } : { auto_add_music: true }), content_preview_confirmed: true, express_consent_given: true } };
+  const out = zerResult(await zer(c.key, "/posts", body, `ap-${item.id}${item.music_refused ? "-2" : ""}`));
+  if (track && zerLive(out)) { const u = JSON.parse((await env.DB.get("ap:music")) || "[]"); if (!u.includes(track.id)) await env.DB.put("ap:music", JSON.stringify([...u, track.id].slice(-500))); }
+  if (track && zerRefused(out)) { item.tt = out; return zerPost(env, origin, item); }
+  return out;
+}
+// точный отказ (пост создан и не прошёл, либо запрос отклонён 4xx); обрыв связи сюда не входит, чтобы не было двух постов
+const zerRefused = (tt) => !!(tt && tt.status === "failed" && (tt.id || /^4\d\d/.test(tt.error || "")));
+// Звуки Босса: ссылки «Поделиться → Telegram → бот». Берём сообщения из бота, номер звука достаём из ссылки (короткая раскрывается). KV ap:sounds
+const soundId = (u) => (/\/music\/[^?#]*?(\d{15,})/.exec(u) || [])[1];
+const ttHost = (u) => /^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(u);
+async function soundSync(env) {
+  const list = JSON.parse((await env.DB.get("ap:sounds")) || "[]"), b = await botCfg(env); let added = 0, bad = 0;
+  if (!b.token || !b.chat) return { ok: false, sounds: list };
+  const off = +((await env.DB.get("ap:tgoff")) || 0), up = await tgRaw(b.token, "getUpdates", { offset: off, allowed_updates: ["message"] });
+  let last = off;
+  for (const x of up.result || []) {
+    last = x.update_id + 1; const m = x.message; if (!m || String(m.chat.id) !== String(b.chat)) continue;
+    const txt = m.text || m.caption || "";
+    for (let u of txt.match(/https?:\/\/\S+/g) || []) {
+      u = u.replace(/^http:/, "https:"); if (!ttHost(u)) continue;
+      for (let i = 0; i < 4 && !soundId(u); i++) { const r = await fetch(u, { redirect: "manual" }).catch(() => null), l = r && r.headers.get("location"); if (!l) break; const n = new URL(l, u).href; if (!ttHost(n)) break; u = n; }
+      const id = soundId(u); if (!id) { bad++; continue; }
+      if (!list.some((s) => s.id === id)) { list.push({ id, title: txt.replace(/https?:\/\/\S+/g, "").trim().slice(0, 80), added: new Date().toISOString() }); added++; }
+    }
+  }
+  if (added) await env.DB.put("ap:sounds", JSON.stringify(list));
+  if (last !== off) await env.DB.put("ap:tgoff", String(last));
+  if (added || bad) await tgAdmin(env, `🎵 Новых звуков: ${added}. Всего от тебя: ${list.length}.${bad ? ` Не понял ссылок: ${bad}, нужна ссылка именно на звук.` : ""}`, { disable_notification: true });
+  return { ok: !!up.ok, added, bad, sounds: list };
+}
+const zerLive = (tt) => !!(tt && tt.id && tt.status !== "failed");
+const POST_FORM = `<h1>Автопубликация в TikTok</h1>
+<p><b>1.</b> Откройте <a href="https://zernio.com/dashboard/api-keys" target="_blank">API keys в Zernio</a>, нажмите <b>Create API key</b> и скопируйте ключ.</p>
+<form method="post" style="display:grid;gap:14px;margin:20px 0"><label><b>2.</b> Вставьте его сюда<br><input name="key" required autocomplete="off" type="password" style="width:100%;font-size:18px;padding:10px"></label>
+<button style="font-size:20px;padding:14px;background:#016030;color:#fff;border:0;border-radius:10px;cursor:pointer"><b>3.</b> Сохранить</button></form>`;
+
 // ── Очередь ──────────────────────────────────────────────────
 // ap:q:<slotISO_UTC>  → {id, slot, title, caption, n, rubric, topic, status}
 async function listQueue(env, prefix = "ap:q:") {
@@ -144,7 +204,7 @@ async function listQueue(env, prefix = "ap:q:") {
 async function publish(env, origin, key, item) {
   const urls = Array.from({ length: item.n }, (_, i) => `${origin}/m/${item.id}/${String(i + 1).padStart(2, "0")}.jpg`);
   const caption = (item.caption || "").slice(0, 3900);
-  // режим: telegram (по умолчанию, пока TikTok не пускает черновики) или tiktok (черновик через API + копия в Telegram)
+  // режим: telegram (по умолчанию, Босс выкладывает сам), auto (публикует Zernio, в Telegram только при сбое) или tiktok (черновик через API)
   const mode = (await env.DB.get("ap:mode")) || "telegram";
   let head;
   if (mode === "tiktok") {
@@ -157,17 +217,22 @@ async function publish(env, origin, key, item) {
     item.tiktok_error = code === "ok" ? undefined : `${code}: ${j.error && j.error.message}`;
     head = code === "ok" ? "✅ Черновик уже в TikTok: открой уведомление → «Опубликовать»." : null;
   }
+  if (mode === "auto") {
+    item.tt = await zerPost(env, origin, item).catch((e) => ({ status: "failed", error: String(e) }));
+    await env.DB.put(key, JSON.stringify(item), { expirationTtl: 60 * DAY });
+  }
   const b = await botCfg(env);
   let tg = { ok: false, description: "no bot/chat" };
-  if (b.token && b.chat) {
+  // Босс 22.12: опубликовалось само → в бот карусель не шлём (там только отчёт анализа); не вышло → шлём, чтобы слот не пропал
+  if (b.token && b.chat && !(mode === "auto" && zerLive(item.tt))) {
     tg = item.png ? await tgFiles(env, b.token, b.chat, item)
       : await tgRaw(b.token, "sendMediaGroup", { chat_id: b.chat, media: urls.map((u) => ({ type: "photo", media: u })) });
     const slot = item.slot_local ? item.slot_local.slice(11) : "";
-    head = head || `📲 Пост на ${slot} готов (${item.n} ${item.png ? "файлов" : "фото"} выше).\n1) Сохрани все ${item.png ? "файлы" : "фото"} в галерею.\n2) TikTok → + → Фото → выбери их по порядку.\n3) Вставь подпись из следующего сообщения → «Опубликовать».`;
+    head = head || `${mode === "auto" ? "⚠️ Сам опубликовать не смог, выложи вручную.\n" : ""}📲 Пост на ${slot} готов (${item.n} ${item.png ? "файлов" : "фото"} выше).\n1) Сохрани все ${item.png ? "файлы" : "фото"} в галерею.\n2) TikTok → + → Фото → выбери их по порядку.\n3) Вставь подпись из следующего сообщения → «Опубликовать».`;
     await tgRaw(b.token, "sendMessage", { chat_id: b.chat, text: head });
     await tgRaw(b.token, "sendMessage", { chat_id: b.chat, text: caption || "(без подписи)" });
   }
-  item.status = item.publish_id ? "draft_sent" : tg.ok ? "sent_tg" : "failed";
+  item.status = item.publish_id ? "draft_sent" : tg.ok ? "sent_tg" : zerLive(item.tt) ? "published" : "failed";
   item.error = item.status === "failed" ? (item.tiktok_error || tg.description || "telegram error") : undefined;
   item.sent_at = new Date().toISOString();
   await env.DB.put(key, JSON.stringify(item), { expirationTtl: 60 * DAY });
@@ -244,6 +309,15 @@ export default {
       if (cur && cur.chat) return html(`<h1>Бот @${cur.username} уже подключён ✅</h1>`);
       return html(BOT_FORM);
     }
+    if (p === "/setup-post") {
+      if (req.method !== "POST") return html(POST_FORM);
+      const key = String((await req.formData()).get("key") || "").trim();
+      if (!/^[\w-]{16,}$/.test(key)) return html("<p>Похоже, вставлено не то. Вернитесь назад и вставьте ключ ещё раз.</p>", 400);
+      const a = await zerAccount(key); // чужой ключ не пройдёт: в нём нет TikTok @molodoy.uspeh
+      if (a.error) return html(`<p>Не получилось: ${a.error}. Проверьте, что TikTok подключён в Zernio, и вставьте ключ ещё раз.</p>`, 400);
+      await env.DB.put("ap:zer", JSON.stringify({ key, account: a.account }));
+      return html("<h1>Готово ✅</h1><p>Ключ сохранён, TikTok @molodoy.uspeh найден. Напишите Claude «готово».</p>");
+    }
     if (p === "/setup") {
       const done = await ttCfg(env);
       if (req.method === "POST") {
@@ -312,7 +386,7 @@ export default {
         const t = JSON.parse((await env.DB.get("ap:tt:token")) || "null");
         return json({ now: new Date().toISOString(), tt_keys: !!(await ttCfg(env)), tiktok: t ? { open_id: t.open_id, scope: t.scope, refresh_expires_at: t.refresh_expires_at } : null,
           telegram: await (async () => { const b = await botCfg(env); return { bot: b.username || (b.token ? "secret" : null), chat: !!b.chat }; })(),
-          mode: (await env.DB.get("ap:mode")) || "telegram", items });
+          autopost: !!(await env.DB.get("ap:zer")), mode: (await env.DB.get("ap:mode")) || "telegram", items });
       }
       if (p === "/api/stats") return json(await stats(env));
       if (p === "/api/run-now" && req.method === "POST") { await tick(env, url.origin); return json({ ok: true }); }
@@ -322,8 +396,19 @@ export default {
         return json({ ok: true, start: `https://t.me/${cur.username}?start=${cur.code}`, check: `${url.origin}/setup-bot/check` });
       }
       if (p === "/api/mode" && req.method === "POST") {
-        const m = url.searchParams.get("mode"); if (!["telegram", "tiktok"].includes(m)) return json({ error: "mode" }, 400);
+        const m = url.searchParams.get("mode"); if (!["telegram", "tiktok", "auto"].includes(m)) return json({ error: "mode" }, 400);
         await env.DB.put("ap:mode", m); return json({ ok: true, mode: m });
+      }
+      // опубликовать в TikTok карусель из очереди по id (или обновить статус уже отправленной). &tg=1: ещё одна попытка, а если снова сбой, карусель уходит Боссу в бот
+      if (p === "/api/post-now" && req.method === "POST") {
+        const id = url.searchParams.get("id");
+        for (const k of await listQueue(env)) {
+          const it = JSON.parse((await env.DB.get(k)) || "null"); if (!it || it.id !== id) continue;
+          if (url.searchParams.get("tg")) { await publish(env, url.origin, k, it); return json({ ok: it.status !== "failed", status: it.status, tt: it.tt }); }
+          it.tt = await zerPost(env, url.origin, it); if (zerLive(it.tt)) it.status = "published"; await env.DB.put(k, JSON.stringify(it), { expirationTtl: 60 * DAY });
+          return json({ ok: zerLive(it.tt), tt: it.tt });
+        }
+        return json({ error: "no item" }, 404);
       }
       // короткий текст Боссу в тот же бот (отчёт 04:00): {text, silent}; длинный режется на части до 4000
       if (p === "/api/notify" && req.method === "POST") {
@@ -335,6 +420,7 @@ export default {
         const res = []; for (const t of parts) res.push(await tgAdmin(env, t, { disable_notification: !!body.silent }));
         return json({ ok: res.every((r) => r.ok), parts: parts.length, error: (res.find((r) => !r.ok) || {}).description });
       }
+      if (p === "/api/sounds" && req.method === "POST") return json(await soundSync(env));
       if (p === "/api/test-tg" && req.method === "POST") return json(await tgAdmin(env, "🤖 Автопилот на связи."));
       return json({ error: "unknown" }, 404);
     }

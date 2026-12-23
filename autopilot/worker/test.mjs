@@ -73,4 +73,67 @@ t(nt.ok && nt.parts === 3 && sm.length === 3 && sm.every((m) => m.text.length <=
 t((await w.fetch(new Request("https://ap.example.workers.dev/api/notify", { method: "POST", body: "{\"text\":\"x\"}" }), envS)).status === 403, "notify needs key");
 const rb = await (await w.fetch(new Request("https://ap.example.workers.dev/api/bot-rebind?key=s", { method: "POST" }), envS)).json();
 t(rb.ok && rb.start.includes("ap_test_bot?start=") && !JSON.parse(store.get("ap:bot")).chat, "rebind");
+// звуки Босса из бота: короткая ссылка, повтор, чужой чат, чужой сайт
+{
+  const old = globalThis.fetch, bot = JSON.parse(store.get("ap:bot") || "{}"), E = { DB, AP_SECRET: "s", BOT_TOKEN: "b" }, adm = store.get("admin:chat"); let sent = [], hosts = [], offs = [];
+  store.set("admin:chat", "777");
+  const msg = (i, text, chat = 777) => ({ update_id: i, message: { chat: { id: chat }, text } });
+  globalThis.fetch = async (u, o = {}) => { u = String(u);
+    if (u.includes("/getUpdates")) { offs.push(JSON.parse(o.body).offset); return new Response(JSON.stringify({ ok: true, result: offs.length > 1 ? [] : [msg(5, "♬ Песня https://vm.tiktok.com/ZAB1/"), msg(6, "https://www.tiktok.com/music/original-sound-7706684437890829058"), msg(7, "https://www.tiktok.com/music/x-7000000000000000001", 13), msg(8, "https://evil.com/music/x-7000000000000000002 и https://vm.tiktok.com/BAD/")] })); }
+    if (u.includes("/sendMessage")) { sent.push(JSON.parse(o.body).text); return new Response('{"ok":true}'); }
+    hosts.push(u); return new Response(null, { status: 302, headers: { location: u.includes("ZAB1") ? "https://www.tiktok.com/music/pesnya-7706684437890829058?x=1" : "https://evil.com/music/a-7000000000000000003" } }); };
+  const go = async () => (await w.fetch(new Request("https://ap.example.workers.dev/api/sounds?key=s", { method: "POST" }), E)).json();
+  const r1 = await go(), r2 = await go();
+  t(r1.added === 1 && r1.bad === 1 && r1.sounds.length === 1 && r1.sounds[0].id === "7706684437890829058" && r1.sounds[0].title === "♬ Песня" && sent.length === 1 && !hosts.some((h) => h.includes("evil")), "sounds from bot " + JSON.stringify(r1));
+  t(r2.added === 0 && r2.sounds.length === 1 && offs[1] === 9, "sounds not re-read");
+  t((await w.fetch(new Request("https://ap.example.workers.dev/api/sounds", { method: "POST" }), E)).status === 403, "sounds need key");
+  if (adm === undefined) store.delete("admin:chat"); else store.set("admin:chat", adm); globalThis.fetch = old;
+}
+// автопубликация через Zernio
+{
+  const E = { DB, AP_SECRET: "s", BOT_TOKEN: "b" }, q = (path, init) => w.fetch(new Request("https://ap.example.workers.dev" + path, init), E);
+  const old = globalThis.fetch; let fail = false, zc = [];
+  globalThis.fetch = async (u, o = {}) => { u = String(u); if (!u.startsWith("https://zernio.com/")) return old(u, o); zc.push([u, o]);
+    const R = (b, s) => new Response(JSON.stringify(b), { status: s || 200 });
+    if (u.endsWith("/accounts")) return R({ accounts: o.headers.Authorization.includes("good") ? [{ _id: "acc1", platform: "tiktok", username: "@molodoy.uspeh" }] : [{ _id: "x", platform: "tiktok", username: "evil" }] });
+    if (fail) return R({ post: { _id: "zf", status: "failed", platforms: [{ status: "failed", errorMessage: "nope" }] } }, 207);
+    return R({ post: { _id: "z1", status: "published", platforms: [{ status: "published", platformPostUrl: "https://tt/1" }] } }, 201); };
+  const form = (k) => { const f = new FormData(); f.set("key", k); return { method: "POST", body: f }; };
+  t((await q("/setup-post")).status === 200, "post form");
+  t((await q("/setup-post", form("evil_key_1234567890"))).status === 400 && !store.has("ap:zer"), "foreign key refused");
+  t((await q("/setup-post", form("good_key_1234567890"))).status === 200 && JSON.parse(store.get("ap:zer")).account === "acc1", "key saved");
+  t((await (await q("/api/mode?key=s&mode=auto", { method: "POST" })).json()).ok, "mode auto");
+  const add = (id, ago) => q("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id, slot: new Date(Date.now() - ago).toISOString(), n: 7, title: "T", caption: "cap #x" }) });
+  const item = async (id) => (await (await q("/api/state?key=s")).json()).items.find((i) => i.id === id);
+  await add("a1", 5000); zc = []; calls.length = 0; await q("/api/run-now?key=s", { method: "POST" });
+  const zp = () => zc.filter((c) => c[0].endsWith("/posts")), b = JSON.parse(zp()[0][1].body), a1 = await item("a1");
+  t(zp().length === 1 && zp()[0][1].headers["Idempotency-Key"] === "ap-a1" && b.mediaItems.length === 7 && b.tiktokSettings.auto_add_music === true && !b.tiktokSettings.musicSoundInfo && b.tiktokSettings.description === "cap #x", "zernio body");
+  t(a1.tt.url === "https://tt/1" && a1.status === "published" && !calls.length, "auto published, nothing to tg " + JSON.stringify(a1));
+  zc = []; await q("/api/post-now?key=s&id=a1", { method: "POST" });
+  t(zc.length === 1 && zc[0][0].endsWith("/posts/z1") && !zc[0][1].body, "post-now does not post twice");
+  fail = true; await add("a2", 4000); calls.length = 0; await q("/api/run-now?key=s", { method: "POST" });
+  const a2 = await item("a2");
+  t(a2.status === "sent_tg" && a2.tt.error === "nope" && calls.some((c) => String(c[1]).includes("выложи вручную")), "fallback to manual " + JSON.stringify(a2));
+  zc = []; await q("/api/post-now?key=s&id=a2", { method: "POST" });
+  t(zc.length === 1 && zc[0][0].endsWith("/posts/zf/retry"), "failed post is retried, not duplicated");
+  zc = []; calls.length = 0; const tgr = await (await q("/api/post-now?key=s&id=a2&tg=1", { method: "POST" })).json();
+  t(tgr.status === "sent_tg" && zc.length === 1 && calls.some((c) => c[0].includes("sendMediaGroup")), "late failure -> tg " + JSON.stringify(tgr));
+  // звук Босса: принят → стоит в посте; отклонён → ровно один новый пост с музыкой от TikTok; закрытый тест
+  const addM = (id, ago, x) => q("/api/queue?key=s", { method: "POST", body: JSON.stringify({ id, slot: new Date(Date.now() - ago).toISOString(), n: 6, title: "T", caption: "c", music: { id: "777" }, ...x }) });
+  fail = false; await addM("m1", 3000, { private: true }); zc = []; await q("/api/run-now?key=s", { method: "POST" });
+  const mb = JSON.parse(zp()[0][1].body).tiktokSettings;
+  t(zp().length === 1 && mb.musicSoundInfo.musicSoundId === "777" && !mb.auto_add_music && mb.privacy_level === "SELF_ONLY", "own sound, private");
+  const zf = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => String(u).endsWith("/posts") && String(o.body).includes("musicSoundInfo") ? (zc.push([String(u), o]), new Response(JSON.stringify({ error: "bad sound" }), { status: 400 })) : zf(u, o);
+  await addM("m2", 2000); zc = []; calls.length = 0; await q("/api/run-now?key=s", { method: "POST" });
+  const m2 = await item("m2");
+  t(zp().length === 2 && zp()[1][1].headers["Idempotency-Key"] === "ap-m2-2" && JSON.parse(zp()[1][1].body).tiktokSettings.auto_add_music && m2.status === "published" && m2.music_refused.id === "777" && !calls.length, "refused sound -> auto music " + JSON.stringify(m2));
+  globalThis.fetch = async (u, o = {}) => { if (String(u).endsWith("/posts")) { zc.push([String(u), o]); throw new Error("timeout"); } return zf(u, o); };
+  await addM("m3", 1000); zc = []; await q("/api/run-now?key=s", { method: "POST" });
+  t(zp().length === 1 && (await item("m3")).music.id === "777", "network error does not create a second post");
+  globalThis.fetch = zf;
+  t(!JSON.stringify(await (await q("/api/state?key=s")).json()).includes("good_key"), "key never exposed");
+  t((await q("/api/post-now?id=a1", { method: "POST" })).status === 403, "post-now needs auth");
+  globalThis.fetch = old;
+}
 console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);
