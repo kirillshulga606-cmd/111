@@ -530,8 +530,10 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-23T13:30:00+00:00",
+  "used_in": [
+   "2026-12-23-1530-ne-verili"
+  ],
+  "round": 1
  }
 ]
