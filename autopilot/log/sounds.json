@@ -510,9 +510,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-23T23:00:00+00:00",
+  "used_in": [
+   "2026-12-24-0100-pervyy-million"
+  ],
+  "round": 1
  },
  {
   "id": "6854870986957785089",
