@@ -1,0 +1,9 @@
+01 https://wallpapers.com/images/hd/arnold-schwarzenegger-muscle-build-ioiqju9a7atgbuhw.jpg (Шварценеггер, студийный портрет)
+02 https://media.gq.com/photos/55ba427eb6a585c04cb5b11b/16:9/pass/gettyimages-143282156.jpg (GQ / Getty, Шварценеггер в Нью-Йорке)
+03 https://img-api.mac4ever.com/2400/0/cd935fcfd9_steve-jobs-pixar-apple-disney.webp (Джобс у афиши Monsters, Inc.)
+04 https://media.wired.com/photos/6019cab23453f789506008d0/1:1/w_2400,c_limit/Sec_Bezos_1036084400.jpg (WIRED)
+05 https://www.mercurynews.com/wp-content/uploads/2024/06/Ashton-Kutcher.jpeg (Mercury News, Milken Institute)
+06 https://static.independent.co.uk/2026/03/12/22/Italy_Peter_Thiel_16151.jpg (The Independent, Тиль с купюрами на сцене)
+07 https://www.entrepreneur.com/wp-content/uploads/sites/2/2024/11/1731014892-warren-buffett-investment-mistake-lesson-1329462.jpg (Entrepreneur)
+top.py: поле сверху и затемнение под шапку. src/ исходники.
+ФАКТЫ: aol.com/yahoo finance, Cigar Aficionado (Шварценеггер: $27 000 + $10 000 в долг, дом на 6 квартир, $390-400 тыс. через 2 года, миллионер до кинокарьеры); history.com, CNN (Pixar 1986, около $10 млн, Disney $7,4 млрд в 2006); celebritynetworth.com, benzinga.com (Безос $250 000 в Google, 1998, ~$280 млн к IPO; сам Безос не подтверждал, поэтому «по данным СМИ»); Forbes, SCMP, Fortune (Кутчер и Осири, $500 000 в Uber, 2011, рост примерно в 100 раз); CNN 20.08.2012, Fortune (Тиль: $500 000, 10,2%, больше $1 млрд); entrepreneur.com, fool.com.au (Баффет: 11 лет, 3 акции Cities Service по $38, продал по $40, потом $202)

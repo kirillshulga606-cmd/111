@@ -385,9 +385,11 @@
   "dur": 44,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-23T10:00:00+00:00",
+  "used_in": [
+   "2026-12-23-1200-kuda-vlozhili"
+  ],
+  "round": 1
  },
  {
   "id": "7601037808778708993",
