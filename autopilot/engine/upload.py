@@ -38,6 +38,9 @@ def pick_sound(cid):
         known = {s["id"] for s in sounds}
         low = min((s["round"] for s in sounds if not s.get("off")), default=0)
         for n in call("POST", "/api/sounds", b"{}").get("sounds", []):
+            for s in sounds:                             # выключенный звук Босс прислал сам = снова в избранном
+                if s["id"] == n["id"] and s.pop("off", None):
+                    s["source"], s["round"] = "избранное, прислал Босс", low
             if n["id"] not in known:
                 sounds.append({"id": n["id"], "title": n.get("title", ""), "author": "", "source": "избранное, прислал Босс",
                                "added": n.get("added"), "last_used": None, "used_in": [], "round": low})
