@@ -4,7 +4,7 @@ usage: python3 upload.py SPEC.json OUT_DIR "2026-12-21 09:00"
 Ключ: переменная AP_SECRET или api_key из autopilot/config.json (заголовок X-AP-Key).
 Адрес воркера: AP_URL (по умолчанию из autopilot/config.json).
 """
-import os, sys, json, urllib.request
+import os, sys, json, random, urllib.request
 import brain
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -22,6 +22,44 @@ def call(method, path, data=None, ctype="application/json"):
         req.add_header("x-ap-key", key)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
+
+
+SOUNDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "log", "sounds.json")
+
+
+def pick_sound(cid):
+    """Случайный звук Босса из ещё не игравших в этом круге (Босс 23.12: не повторять, вразброс, кончились = новый круг).
+    Повторная загрузка той же карусели звук не меняет."""
+    sounds = json.load(open(SOUNDS, encoding="utf-8")) if os.path.exists(SOUNDS) else []
+    same = next((s for s in sounds if cid in s["used_in"]), None)
+    if same:
+        return same
+    try:                                                 # новые звуки, которые Босс прислал в бот
+        known = {s["id"] for s in sounds}
+        low = min((s["round"] for s in sounds if not s.get("off")), default=0)
+        for n in call("POST", "/api/sounds", b"{}").get("sounds", []):
+            if n["id"] not in known:
+                sounds.append({"id": n["id"], "title": n.get("title", ""), "author": "", "source": "избранное, прислал Босс",
+                               "added": n.get("added"), "last_used": None, "used_in": [], "round": low})
+        json.dump(sounds, open(SOUNDS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception as e:
+        print("новые звуки не получены:", e)
+    live = [s for s in sounds if not s.get("off")]
+    if not live:
+        return None
+    pool = [s for s in live if s["round"] == min(x["round"] for x in live)]
+    recent = {s["id"] for s in sorted((s for s in live if s["last_used"]), key=lambda s: s["last_used"])[-5:]}
+    return random.choice([s for s in pool if s["id"] not in recent] or pool)
+
+
+def mark_sound(sound, cid, slot_iso):
+    sounds = json.load(open(SOUNDS, encoding="utf-8"))
+    for s in sounds:
+        if s["id"] == sound["id"] and cid not in s["used_in"]:
+            s["used_in"].append(cid)
+            s["last_used"] = slot_iso
+            s["round"] += 1
+    json.dump(sounds, open(SOUNDS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def main(spec_path, out, slot_local):
@@ -46,7 +84,14 @@ def main(spec_path, out, slot_local):
     item = {"id": cid, "slot": slot.astimezone(ZoneInfo("UTC")).isoformat(), "n": total,
             "title": spec.get("title", "")[:89], "caption": (caption + "\n\n" + tags).strip(),
             "rubric": spec.get("rubric"), "topic": spec.get("topic"), "slot_local": slot_local, "png": True}
-    print(call("POST", "/api/queue", json.dumps(item).encode()))
+    sound = pick_sound(cid)
+    if sound:
+        item["music"] = {"id": sound["id"], "title": sound["title"], "author": sound["author"]}
+    res = call("POST", "/api/queue", json.dumps(item).encode())
+    print(res)
+    if sound and res.get("ok"):
+        mark_sound(sound, cid, item["slot"])
+        print("звук:", sound["author"], "/", sound["title"])
 
 
 if __name__ == "__main__":

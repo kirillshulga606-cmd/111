@@ -151,14 +151,41 @@ function zerResult(j, old = {}) {
 }
 async function zerPost(env, origin, item) {
   const c = JSON.parse((await env.DB.get("ap:zer")) || "null"); if (!c) return { status: "failed", error: "Zernio не подключён" };
+  if (zerRefused(item.tt) && item.music) { item.music_refused = item.music; item.music = null; item.tt = null; } // звук не приняли: тот же пост с музыкой от TikTok
   if (item.tt && item.tt.id) return zerResult(await zer(c.key, `/posts/${item.tt.id}${item.tt.status === "failed" ? "/retry" : ""}`, item.tt.status === "failed" ? {} : undefined), item.tt);
   const track = item.music || null; // {id} трека, если задан в очереди; иначе музыку подбирает сам TikTok (Босс 22.12: топ-100 не брать)
   const body = { content: (item.title || "").slice(0, 89), publishNow: true, platforms: [{ platform: "tiktok", accountId: c.account }],
     mediaItems: Array.from({ length: item.n }, (_, i) => ({ type: "image", url: `${origin}/m/${item.id}/${String(i + 1).padStart(2, "0")}.jpg` })),
-    tiktokSettings: { privacy_level: "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), ...(track ? { musicSoundInfo: { musicSoundId: track.id } } : { auto_add_music: true }), content_preview_confirmed: true, express_consent_given: true } };
-  const out = zerResult(await zer(c.key, "/posts", body, `ap-${item.id}`));
+    tiktokSettings: { privacy_level: item.private ? "SELF_ONLY" : "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), ...(track ? { musicSoundInfo: { musicSoundId: track.id } } : { auto_add_music: true }), content_preview_confirmed: true, express_consent_given: true } };
+  const out = zerResult(await zer(c.key, "/posts", body, `ap-${item.id}${item.music_refused ? "-2" : ""}`));
   if (track && zerLive(out)) { const u = JSON.parse((await env.DB.get("ap:music")) || "[]"); if (!u.includes(track.id)) await env.DB.put("ap:music", JSON.stringify([...u, track.id].slice(-500))); }
+  if (track && zerRefused(out)) { item.tt = out; return zerPost(env, origin, item); }
   return out;
+}
+// точный отказ (пост создан и не прошёл, либо запрос отклонён 4xx); обрыв связи сюда не входит, чтобы не было двух постов
+const zerRefused = (tt) => !!(tt && tt.status === "failed" && (tt.id || /^4\d\d/.test(tt.error || "")));
+// Звуки Босса: ссылки «Поделиться → Telegram → бот». Берём сообщения из бота, номер звука достаём из ссылки (короткая раскрывается). KV ap:sounds
+const soundId = (u) => (/\/music\/[^?#]*?(\d{15,})/.exec(u) || [])[1];
+const ttHost = (u) => /^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(u);
+async function soundSync(env) {
+  const list = JSON.parse((await env.DB.get("ap:sounds")) || "[]"), b = await botCfg(env); let added = 0, bad = 0;
+  if (!b.token || !b.chat) return { ok: false, sounds: list };
+  const off = +((await env.DB.get("ap:tgoff")) || 0), up = await tgRaw(b.token, "getUpdates", { offset: off, allowed_updates: ["message"] });
+  let last = off;
+  for (const x of up.result || []) {
+    last = x.update_id + 1; const m = x.message; if (!m || String(m.chat.id) !== String(b.chat)) continue;
+    const txt = m.text || m.caption || "";
+    for (let u of txt.match(/https?:\/\/\S+/g) || []) {
+      u = u.replace(/^http:/, "https:"); if (!ttHost(u)) continue;
+      for (let i = 0; i < 4 && !soundId(u); i++) { const r = await fetch(u, { redirect: "manual" }).catch(() => null), l = r && r.headers.get("location"); if (!l) break; const n = new URL(l, u).href; if (!ttHost(n)) break; u = n; }
+      const id = soundId(u); if (!id) { bad++; continue; }
+      if (!list.some((s) => s.id === id)) { list.push({ id, title: txt.replace(/https?:\/\/\S+/g, "").trim().slice(0, 80), added: new Date().toISOString() }); added++; }
+    }
+  }
+  if (added) await env.DB.put("ap:sounds", JSON.stringify(list));
+  if (last !== off) await env.DB.put("ap:tgoff", String(last));
+  if (added || bad) await tgAdmin(env, `🎵 Новых звуков: ${added}. Всего от тебя: ${list.length}.${bad ? ` Не понял ссылок: ${bad}, нужна ссылка именно на звук.` : ""}`, { disable_notification: true });
+  return { ok: !!up.ok, added, bad, sounds: list };
 }
 const zerLive = (tt) => !!(tt && tt.id && tt.status !== "failed");
 const POST_FORM = `<h1>Автопубликация в TikTok</h1>
@@ -393,6 +420,7 @@ export default {
         const res = []; for (const t of parts) res.push(await tgAdmin(env, t, { disable_notification: !!body.silent }));
         return json({ ok: res.every((r) => r.ok), parts: parts.length, error: (res.find((r) => !r.ok) || {}).description });
       }
+      if (p === "/api/sounds" && req.method === "POST") return json(await soundSync(env));
       if (p === "/api/test-tg" && req.method === "POST") return json(await tgAdmin(env, "🤖 Автопилот на связи."));
       return json({ error: "unknown" }, 404);
     }

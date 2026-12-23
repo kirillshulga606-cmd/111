@@ -112,7 +112,8 @@ def sync(state=None):
             state = {"items": []}
     for it in state.get("items", []):
         if it["id"] in posts:
-            posts[it["id"]].update(send_status=it.get("status"), sent_at=it.get("sent_at"), slot=it.get("slot_local"))
+            posts[it["id"]].update(send_status=it.get("status"), sent_at=it.get("sent_at"), slot=it.get("slot_local"),
+                                   sound=(it.get("music") or {}).get("author") or ("авто TikTok" if it.get("tt") else None))
     save(POSTS, posts)
     print(f"каруселей в базе: {len(posts)}")
     return posts
@@ -258,14 +259,14 @@ def analyse():
                     "preliminary": age < 48 or not same_age, "peers_same_age": len(peers), "score": score,
                     "growth": {k: r[k] - prev[k] for k in COUNTS if prev and r[k] is not None and prev[k] is not None} or None,
                     "sources": {k: r[k] for k in SRC.values() if r[k] is not None}, "same_age": same_age, "account": whole,
-                    "meta": p.get("meta"), "rubric": p.get("rubric"), "n_slides": p.get("n_slides"), "words": p.get("words")})
+                    "meta": {**(p.get("meta") or {}), **({"sound": p["sound"]} if p.get("sound") else {})} or None, "rubric": p.get("rubric"), "n_slides": p.get("n_slides"), "words": p.get("words")})
     out.sort(key=lambda x: -(x["score"] or 0))
     now = ts(last_at)
     unposted = [{"id": i, "issue": p["issue"], "topic": p["topic"]} for i, p in posts.items()
                 if p.get("send_status") == "sent_tg" and not p.get("video_id")
                 and (p.get("rejected_by_boss") or now - ts(p["sent_at"]) > timedelta(hours=24))]
     groups = {}
-    for field in ("hook", "structure", "cover", "experiment"):
+    for field in ("hook", "structure", "cover", "experiment", "sound"):
         g = {}
         for x in out:
             key = (x["meta"] or {}).get(field)
