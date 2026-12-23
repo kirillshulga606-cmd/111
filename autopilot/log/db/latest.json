@@ -1,12 +1,12 @@
 {
- "snapshot_at": "2026-12-22T13:33:00+00:00",
- "account_posts": 30,
- "analysed": 7,
+ "snapshot_at": "2026-12-23T02:11:06+00:00",
+ "account_posts": 34,
+ "analysed": 11,
  "account": {
   "views": {
-   "mean": 26809.2667,
-   "median": 4891.0,
-   "n": 30
+   "mean": 24484.3529,
+   "median": 4407.0,
+   "n": 34
   },
   "reach": {
    "mean": 29177.3846,
@@ -14,283 +14,160 @@
    "n": 26
   },
   "likes": {
-   "mean": 1339.7333,
-   "median": 192.0,
-   "n": 30
+   "mean": 1210.3529,
+   "median": 182.0,
+   "n": 34
   },
   "comments": {
-   "mean": 16.2333,
-   "median": 1.5,
-   "n": 30
+   "mean": 14.3235,
+   "median": 1.0,
+   "n": 34
   },
   "shares": {
-   "mean": 233.4667,
-   "median": 10.0,
-   "n": 30
+   "mean": 209.0588,
+   "median": 8.0,
+   "n": 34
   },
   "saves": {
-   "mean": 383.7333,
-   "median": 60.0,
-   "n": 30
+   "mean": 346.5,
+   "median": 48.5,
+   "n": 34
   },
   "new_followers": {
-   "mean": 46.6,
+   "mean": 41.7941,
    "median": 6.5,
-   "n": 30
+   "n": 34
   },
   "like_rate": {
-   "mean": 0.0491,
-   "median": 0.0439,
-   "n": 30
+   "mean": 0.0495,
+   "median": 0.0437,
+   "n": 34
   },
   "comment_rate": {
-   "mean": 0.0005,
-   "median": 0.0003,
-   "n": 30
+   "mean": 0.0004,
+   "median": 0.0002,
+   "n": 34
   },
   "share_rate": {
-   "mean": 0.0038,
-   "median": 0.0035,
-   "n": 30
+   "mean": 0.0034,
+   "median": 0.0025,
+   "n": 34
   },
   "save_rate": {
-   "mean": 0.0162,
-   "median": 0.0115,
-   "n": 30
+   "mean": 0.0149,
+   "median": 0.0109,
+   "n": 34
   },
   "follow_rate": {
-   "mean": 0.0021,
-   "median": 0.0019,
-   "n": 30
+   "mean": 0.0019,
+   "median": 0.0018,
+   "n": 34
   },
   "avg_watch_s": {
-   "mean": 17.455,
-   "median": 16.255,
-   "n": 30
+   "mean": 17.4947,
+   "median": 16.305,
+   "n": 34
   },
   "full_rate": {
-   "mean": 0.1743,
-   "median": 0.1589,
-   "n": 30
+   "mean": 0.1731,
+   "median": 0.1583,
+   "n": 34
   }
  },
  "posts": [
-  {
-   "id": "2026-12-20-chesky-cereal",
-   "issue": "№ 024 · AIRBNB",
-   "topic": null,
-   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721394081322077441",
-   "age_h": 47.0,
-   "preliminary": true,
-   "peers_same_age": 6,
-   "score": 1.28,
-   "growth": null,
-   "sources": {},
-   "same_age": {
-    "views": {
-     "value": 4007.0,
-     "mean": 3103.6667,
-     "median": 3425.5,
-     "n": 6,
-     "vs_mean": 1.29,
-     "vs_median": 1.17
-    },
-    "reach": {
-     "value": 3245.0,
-     "mean": 2282.5,
-     "median": 1355.0,
-     "n": 6,
-     "vs_mean": 1.42,
-     "vs_median": 2.39
-    },
-    "likes": {
-     "value": 163.0,
-     "mean": 156.5,
-     "median": 155.0,
-     "n": 6,
-     "vs_mean": 1.04,
-     "vs_median": 1.05
-    },
-    "comments": {
-     "value": 0.0,
-     "mean": 2.0,
-     "median": 2.0,
-     "n": 6,
-     "vs_mean": 0.0,
-     "vs_median": 0.0
-    },
-    "shares": {
-     "value": 8.0,
-     "mean": 8.3333,
-     "median": 7.0,
-     "n": 6,
-     "vs_mean": 0.96,
-     "vs_median": 1.14
-    },
-    "saves": {
-     "value": 41.0,
-     "mean": 53.6667,
-     "median": 50.5,
-     "n": 6,
-     "vs_mean": 0.76,
-     "vs_median": 0.81
-    },
-    "new_followers": {
-     "value": 6.0,
-     "mean": 4.1667,
-     "median": 4.0,
-     "n": 6,
-     "vs_mean": 1.44,
-     "vs_median": 1.5
-    }
-   },
-   "account": {
-    "views": {
-     "value": 4007.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.15,
-     "vs_median": 0.82
-    },
-    "reach": {
-     "value": 3245.0,
-     "mean": 29177.3846,
-     "median": 4537.0,
-     "n": 26,
-     "vs_mean": 0.11,
-     "vs_median": 0.72
-    },
-    "likes": {
-     "value": 163.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.12,
-     "vs_median": 0.85
-    },
-    "comments": {
-     "value": 0.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
-     "vs_mean": 0.0,
-     "vs_median": 0.0
-    },
-    "shares": {
-     "value": 8.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
-     "vs_mean": 0.03,
-     "vs_median": 0.8
-    },
-    "saves": {
-     "value": 41.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.11,
-     "vs_median": 0.68
-    },
-    "new_followers": {
-     "value": 6.0,
-     "mean": 46.6,
-     "median": 6.5,
-     "n": 30,
-     "vs_mean": 0.13,
-     "vs_median": 0.92
-    },
-    "like_rate": {
-     "value": 0.0407,
-     "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
-     "vs_mean": 0.8,
-     "vs_median": 0.91
-    },
-    "comment_rate": {
-     "value": 0.0,
-     "mean": 0.0006,
-     "median": 0.0004,
-     "n": 23,
-     "vs_mean": 0.0,
-     "vs_median": 0.0
-    },
-    "share_rate": {
-     "value": 0.002,
-     "mean": 0.0043,
-     "median": 0.004,
-     "n": 23,
-     "vs_mean": 0.46,
-     "vs_median": 0.5
-    },
-    "save_rate": {
-     "value": 0.0102,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
-     "vs_mean": 0.57,
-     "vs_median": 0.86
-    },
-    "follow_rate": {
-     "value": 0.0015,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
-     "vs_mean": 0.6,
-     "vs_median": 0.56
-    },
-    "avg_watch_s": {
-     "value": 14.49,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 0.8,
-     "vs_median": 0.84
-    },
-    "full_rate": {
-     "value": 0.1868,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 1.11,
-     "vs_median": 1.2
-    }
-   },
-   "meta": {
-    "hook": "emotional",
-    "structure": "story",
-    "cover": "face",
-    "goal": "comment",
-    "experiment": null,
-    "rules": [],
-    "backfilled": true
-   },
-   "rubric": "story",
-   "n_slides": 6,
-   "words": 126
-  },
   {
    "id": "2026-12-20-2200-pervaya-rabota",
    "issue": "№ 026 · ПЕРВАЯ РАБОТА",
    "topic": "Первая работа миллиардеров",
    "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721485508601285896",
-   "age_h": 41.1,
-   "preliminary": true,
-   "peers_same_age": 2,
-   "score": 1.09,
-   "growth": null,
-   "sources": {},
-   "same_age": {},
+   "age_h": 53.7,
+   "preliminary": false,
+   "peers_same_age": 9,
+   "score": 2.91,
+   "growth": {
+    "views": 239.0,
+    "reach": 0.0,
+    "likes": 14.0,
+    "comments": 0.0,
+    "shares": 3.0,
+    "saves": 5.0,
+    "new_followers": 1.0
+   },
+   "sources": {
+    "src_for_you": 0.949,
+    "src_profile": 0.025,
+    "src_search": 0.001,
+    "src_follow": 0.004,
+    "src_dm": 0.001,
+    "src_sound": 0.0,
+    "src_other": 0.02
+   },
+   "same_age": {
+    "views": {
+     "value": 5089.0,
+     "mean": 2786.2222,
+     "median": 2001.0,
+     "n": 9,
+     "vs_mean": 1.83,
+     "vs_median": 2.54
+    },
+    "reach": {
+     "value": 1090.0,
+     "mean": 2366.4286,
+     "median": 1620.0,
+     "n": 7,
+     "vs_mean": 0.46,
+     "vs_median": 0.67
+    },
+    "likes": {
+     "value": 325.0,
+     "mean": 113.1111,
+     "median": 137.0,
+     "n": 9,
+     "vs_mean": 2.87,
+     "vs_median": 2.37
+    },
+    "comments": {
+     "value": 3.0,
+     "mean": 1.2222,
+     "median": 1.0,
+     "n": 9,
+     "vs_mean": 2.45,
+     "vs_median": 3.0
+    },
+    "shares": {
+     "value": 23.0,
+     "mean": 5.0,
+     "median": 5.0,
+     "n": 9,
+     "vs_mean": 4.6,
+     "vs_median": 4.6
+    },
+    "saves": {
+     "value": 97.0,
+     "mean": 34.7778,
+     "median": 22.0,
+     "n": 9,
+     "vs_mean": 2.79,
+     "vs_median": 4.41
+    },
+    "new_followers": {
+     "value": 9.0,
+     "mean": 3.1111,
+     "median": 2.0,
+     "n": 9,
+     "vs_mean": 2.89,
+     "vs_median": 4.5
+    }
+   },
    "account": {
     "views": {
-     "value": 4850.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.18,
-     "vs_median": 0.99
+     "value": 5089.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.21,
+     "vs_median": 1.15
     },
     "reach": {
      "value": 1090.0,
@@ -301,100 +178,100 @@
      "vs_median": 0.24
     },
     "likes": {
-     "value": 311.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.23,
-     "vs_median": 1.62
+     "value": 325.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.27,
+     "vs_median": 1.79
     },
     "comments": {
      "value": 3.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
-     "vs_mean": 0.18,
-     "vs_median": 2.0
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.21,
+     "vs_median": 3.0
     },
     "shares": {
-     "value": 20.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
-     "vs_mean": 0.09,
-     "vs_median": 2.0
+     "value": 23.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.11,
+     "vs_median": 2.88
     },
     "saves": {
-     "value": 92.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.24,
-     "vs_median": 1.53
+     "value": 97.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.28,
+     "vs_median": 2.0
     },
     "new_followers": {
-     "value": 8.0,
-     "mean": 46.6,
+     "value": 9.0,
+     "mean": 41.7941,
      "median": 6.5,
-     "n": 30,
-     "vs_mean": 0.17,
-     "vs_median": 1.23
+     "n": 34,
+     "vs_mean": 0.22,
+     "vs_median": 1.38
     },
     "like_rate": {
-     "value": 0.0641,
+     "value": 0.0639,
      "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
+     "median": 0.0459,
+     "n": 26,
      "vs_mean": 1.25,
-     "vs_median": 1.44
+     "vs_median": 1.39
     },
     "comment_rate": {
      "value": 0.0006,
      "mean": 0.0006,
      "median": 0.0004,
-     "n": 23,
-     "vs_mean": 1.04,
-     "vs_median": 1.69
+     "n": 26,
+     "vs_mean": 1.02,
+     "vs_median": 1.6
     },
     "share_rate": {
-     "value": 0.0041,
-     "mean": 0.0043,
+     "value": 0.0045,
+     "mean": 0.0042,
      "median": 0.004,
-     "n": 23,
-     "vs_mean": 0.96,
-     "vs_median": 1.03
+     "n": 26,
+     "vs_mean": 1.07,
+     "vs_median": 1.14
     },
     "save_rate": {
-     "value": 0.019,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
-     "vs_mean": 1.06,
-     "vs_median": 1.59
+     "value": 0.0191,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 1.09,
+     "vs_median": 1.55
     },
     "follow_rate": {
-     "value": 0.0016,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
-     "vs_mean": 0.66,
-     "vs_median": 0.62
+     "value": 0.0018,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.76,
+     "vs_median": 0.73
     },
     "avg_watch_s": {
-     "value": 15.57,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 0.86,
-     "vs_median": 0.9
+     "value": 15.45,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.89,
+     "vs_median": 0.95
     },
     "full_rate": {
-     "value": 0.2336,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 1.39,
-     "vs_median": 1.51
+     "value": 0.2329,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.37,
+     "vs_median": 1.5
     }
    },
    "meta": {
@@ -415,118 +292,133 @@
    "issue": "№ 033 · ПЕРВАЯ ПОКУПКА",
    "topic": "Первая большая покупка миллиардеров",
    "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7722083649788595508",
-   "age_h": 2.4,
+   "age_h": 15.0,
    "preliminary": true,
-   "peers_same_age": 0,
-   "score": 0.71,
-   "growth": null,
-   "sources": {},
+   "peers_same_age": 2,
+   "score": 2.27,
+   "growth": {
+    "views": 10830.0,
+    "likes": 297.0,
+    "comments": 0.0,
+    "shares": 40.0,
+    "saves": 88.0,
+    "new_followers": 7.0
+   },
+   "sources": {
+    "src_for_you": 0.985,
+    "src_profile": 0.007,
+    "src_search": 0.0,
+    "src_follow": 0.001,
+    "src_dm": 0.001,
+    "src_sound": 0.0,
+    "src_other": 0.006
+   },
    "same_age": {},
    "account": {
     "views": {
-     "value": 6191.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.23,
-     "vs_median": 1.27
+     "value": 17021.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.7,
+     "vs_median": 3.86
     },
     "reach": null,
     "likes": {
-     "value": 172.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.13,
-     "vs_median": 0.9
+     "value": 469.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.39,
+     "vs_median": 2.58
     },
     "comments": {
      "value": 1.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
-     "vs_mean": 0.06,
-     "vs_median": 0.67
-    },
-    "shares": {
-     "value": 10.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
-     "vs_mean": 0.04,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.07,
      "vs_median": 1.0
     },
+    "shares": {
+     "value": 50.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.24,
+     "vs_median": 6.25
+    },
     "saves": {
-     "value": 35.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.09,
-     "vs_median": 0.58
+     "value": 123.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.35,
+     "vs_median": 2.54
     },
     "new_followers": {
-     "value": 2.0,
-     "mean": 46.6,
+     "value": 9.0,
+     "mean": 41.7941,
      "median": 6.5,
-     "n": 30,
-     "vs_mean": 0.04,
-     "vs_median": 0.31
+     "n": 34,
+     "vs_mean": 0.22,
+     "vs_median": 1.38
     },
     "like_rate": {
-     "value": 0.0278,
+     "value": 0.0276,
      "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
+     "median": 0.0459,
+     "n": 26,
      "vs_mean": 0.54,
-     "vs_median": 0.62
+     "vs_median": 0.6
     },
     "comment_rate": {
-     "value": 0.0002,
+     "value": 0.0001,
      "mean": 0.0006,
      "median": 0.0004,
-     "n": 23,
-     "vs_mean": 0.27,
-     "vs_median": 0.44
+     "n": 26,
+     "vs_mean": 0.1,
+     "vs_median": 0.16
     },
     "share_rate": {
-     "value": 0.0016,
-     "mean": 0.0043,
+     "value": 0.0029,
+     "mean": 0.0042,
      "median": 0.004,
-     "n": 23,
-     "vs_mean": 0.38,
-     "vs_median": 0.4
+     "n": 26,
+     "vs_mean": 0.7,
+     "vs_median": 0.74
     },
     "save_rate": {
-     "value": 0.0057,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
-     "vs_mean": 0.31,
-     "vs_median": 0.47
+     "value": 0.0072,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.41,
+     "vs_median": 0.59
     },
     "follow_rate": {
-     "value": 0.0003,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
-     "vs_mean": 0.13,
-     "vs_median": 0.12
+     "value": 0.0005,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.23,
+     "vs_median": 0.22
     },
     "avg_watch_s": {
-     "value": 19.14,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 1.05,
-     "vs_median": 1.11
+     "value": 22.29,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 1.29,
+     "vs_median": 1.37
     },
     "full_rate": {
-     "value": 0.2245,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 1.34,
-     "vs_median": 1.45
+     "value": 0.2691,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.59,
+     "vs_median": 1.73
     }
    },
    "meta": {
@@ -547,117 +439,182 @@
    "issue": "№ 029 · ЭКОНОМИЯ",
    "topic": "На чём экономят миллиардеры",
    "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721751696443231494",
-   "age_h": 23.9,
+   "age_h": 36.5,
    "preliminary": true,
-   "peers_same_age": 2,
-   "score": 0.54,
-   "growth": null,
-   "sources": {},
-   "same_age": {},
-   "account": {
+   "peers_same_age": 5,
+   "score": 2.23,
+   "growth": {
+    "views": 209.0,
+    "likes": 7.0,
+    "comments": 0.0,
+    "shares": 1.0,
+    "saves": 1.0,
+    "new_followers": 0.0
+   },
+   "sources": {
+    "src_for_you": 0.951,
+    "src_profile": 0.039,
+    "src_search": 0.001,
+    "src_follow": 0.007,
+    "src_dm": 0.001,
+    "src_sound": 0.0,
+    "src_other": 0.001
+   },
+   "same_age": {
     "views": {
-     "value": 5404.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.2,
-     "vs_median": 1.1
+     "value": 5613.0,
+     "mean": 2311.8,
+     "median": 1127.0,
+     "n": 5,
+     "vs_mean": 2.43,
+     "vs_median": 4.98
     },
     "reach": null,
     "likes": {
-     "value": 147.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.11,
-     "vs_median": 0.77
+     "value": 154.0,
+     "mean": 118.8,
+     "median": 46.0,
+     "n": 5,
+     "vs_mean": 1.3,
+     "vs_median": 3.35
     },
     "comments": {
      "value": 1.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
-     "vs_mean": 0.06,
-     "vs_median": 0.67
+     "mean": 0.8,
+     "median": 0.0,
+     "n": 5,
+     "vs_mean": 1.25,
+     "vs_median": null
     },
     "shares": {
-     "value": 4.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
-     "vs_mean": 0.02,
-     "vs_median": 0.4
+     "value": 5.0,
+     "mean": 6.8,
+     "median": 5.0,
+     "n": 5,
+     "vs_mean": 0.74,
+     "vs_median": 1.0
     },
     "saves": {
-     "value": 21.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.05,
-     "vs_median": 0.35
+     "value": 22.0,
+     "mean": 31.8,
+     "median": 16.0,
+     "n": 5,
+     "vs_mean": 0.69,
+     "vs_median": 1.38
     },
     "new_followers": {
      "value": 1.0,
-     "mean": 46.6,
+     "mean": 3.0,
+     "median": 1.0,
+     "n": 5,
+     "vs_mean": 0.33,
+     "vs_median": 1.0
+    }
+   },
+   "account": {
+    "views": {
+     "value": 5613.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.23,
+     "vs_median": 1.27
+    },
+    "reach": null,
+    "likes": {
+     "value": 154.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.13,
+     "vs_median": 0.85
+    },
+    "comments": {
+     "value": 1.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.07,
+     "vs_median": 1.0
+    },
+    "shares": {
+     "value": 5.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.62
+    },
+    "saves": {
+     "value": 22.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.06,
+     "vs_median": 0.45
+    },
+    "new_followers": {
+     "value": 1.0,
+     "mean": 41.7941,
      "median": 6.5,
-     "n": 30,
+     "n": 34,
      "vs_mean": 0.02,
      "vs_median": 0.15
     },
     "like_rate": {
-     "value": 0.0272,
+     "value": 0.0274,
      "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
-     "vs_mean": 0.53,
-     "vs_median": 0.61
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.54,
+     "vs_median": 0.6
     },
     "comment_rate": {
      "value": 0.0002,
      "mean": 0.0006,
      "median": 0.0004,
-     "n": 23,
+     "n": 26,
      "vs_mean": 0.31,
-     "vs_median": 0.51
+     "vs_median": 0.48
     },
     "share_rate": {
-     "value": 0.0007,
-     "mean": 0.0043,
+     "value": 0.0009,
+     "mean": 0.0042,
      "median": 0.004,
-     "n": 23,
-     "vs_mean": 0.17,
-     "vs_median": 0.19
+     "n": 26,
+     "vs_mean": 0.21,
+     "vs_median": 0.23
     },
     "save_rate": {
      "value": 0.0039,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
      "vs_mean": 0.22,
-     "vs_median": 0.33
+     "vs_median": 0.32
     },
     "follow_rate": {
      "value": 0.0002,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
-     "vs_mean": 0.07,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.08,
      "vs_median": 0.07
     },
     "avg_watch_s": {
-     "value": 19.51,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 1.07,
-     "vs_median": 1.13
+     "value": 19.42,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 1.12,
+     "vs_median": 1.19
     },
     "full_rate": {
-     "value": 0.2066,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 1.23,
+     "value": 0.207,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.22,
      "vs_median": 1.33
     }
    },
@@ -675,261 +632,687 @@
    "words": 124
   },
   {
-   "id": "2026-12-20-1900-canva-otkazy",
-   "issue": "№ 025 · CANVA",
-   "topic": "Canva: 100+ отказов инвесторов",
-   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721433424552103220",
-   "age_h": 44.5,
-   "preliminary": true,
-   "peers_same_age": 4,
-   "score": 0.17,
-   "growth": null,
-   "sources": {},
-   "same_age": {},
-   "account": {
+   "id": "2026-12-20-chesky-cereal",
+   "issue": "№ 024 · AIRBNB",
+   "topic": null,
+   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721394081322077441",
+   "age_h": 59.6,
+   "preliminary": false,
+   "peers_same_age": 8,
+   "score": 2.04,
+   "growth": {
+    "views": 340.0,
+    "reach": 0.0,
+    "likes": 20.0,
+    "comments": 0.0,
+    "shares": 0.0,
+    "saves": 4.0,
+    "new_followers": 2.0
+   },
+   "sources": {
+    "src_for_you": 0.953,
+    "src_profile": 0.033,
+    "src_search": 0.001,
+    "src_follow": 0.005,
+    "src_dm": 0.001,
+    "src_sound": 0.0,
+    "src_other": 0.007
+   },
+   "same_age": {
     "views": {
-     "value": 1012.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.04,
-     "vs_median": 0.21
+     "value": 4347.0,
+     "mean": 2989.375,
+     "median": 3137.0,
+     "n": 8,
+     "vs_mean": 1.45,
+     "vs_median": 1.39
     },
     "reach": {
-     "value": 705.0,
+     "value": 3245.0,
+     "mean": 2317.125,
+     "median": 1355.0,
+     "n": 8,
+     "vs_mean": 1.4,
+     "vs_median": 2.39
+    },
+    "likes": {
+     "value": 183.0,
+     "mean": 148.375,
+     "median": 155.0,
+     "n": 8,
+     "vs_mean": 1.23,
+     "vs_median": 1.18
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 1.625,
+     "median": 1.0,
+     "n": 8,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 8.0,
+     "mean": 7.5,
+     "median": 6.0,
+     "n": 8,
+     "vs_mean": 1.07,
+     "vs_median": 1.33
+    },
+    "saves": {
+     "value": 45.0,
+     "mean": 48.25,
+     "median": 39.0,
+     "n": 8,
+     "vs_mean": 0.93,
+     "vs_median": 1.15
+    },
+    "new_followers": {
+     "value": 8.0,
+     "mean": 3.625,
+     "median": 2.0,
+     "n": 8,
+     "vs_mean": 2.21,
+     "vs_median": 4.0
+    }
+   },
+   "account": {
+    "views": {
+     "value": 4347.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.18,
+     "vs_median": 0.99
+    },
+    "reach": {
+     "value": 3245.0,
      "mean": 29177.3846,
      "median": 4537.0,
      "n": 26,
-     "vs_mean": 0.02,
-     "vs_median": 0.16
+     "vs_mean": 0.11,
+     "vs_median": 0.72
     },
     "likes": {
-     "value": 46.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.03,
-     "vs_median": 0.24
+     "value": 183.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.15,
+     "vs_median": 1.01
     },
     "comments": {
-     "value": 1.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
-     "vs_mean": 0.06,
-     "vs_median": 0.67
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
     },
     "shares": {
-     "value": 5.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
-     "vs_mean": 0.02,
-     "vs_median": 0.5
+     "value": 8.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.04,
+     "vs_median": 1.0
     },
     "saves": {
-     "value": 16.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.04,
-     "vs_median": 0.27
+     "value": 45.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.13,
+     "vs_median": 0.93
     },
     "new_followers": {
-     "value": 0.0,
-     "mean": 46.6,
+     "value": 8.0,
+     "mean": 41.7941,
      "median": 6.5,
-     "n": 30,
-     "vs_mean": 0.0,
-     "vs_median": 0.0
+     "n": 34,
+     "vs_mean": 0.19,
+     "vs_median": 1.23
     },
     "like_rate": {
-     "value": 0.0455,
+     "value": 0.0421,
      "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
-     "vs_mean": 0.89,
-     "vs_median": 1.02
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.82,
+     "vs_median": 0.92
     },
     "comment_rate": {
-     "value": 0.001,
+     "value": 0.0,
      "mean": 0.0006,
      "median": 0.0004,
-     "n": 23,
-     "vs_mean": 1.67,
-     "vs_median": 2.71
-    },
-    "share_rate": {
-     "value": 0.0049,
-     "mean": 0.0043,
-     "median": 0.004,
-     "n": 23,
-     "vs_mean": 1.15,
-     "vs_median": 1.24
-    },
-    "save_rate": {
-     "value": 0.0158,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
-     "vs_mean": 0.88,
-     "vs_median": 1.32
-    },
-    "follow_rate": {
-     "value": 0.0,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
+     "n": 26,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
+    "share_rate": {
+     "value": 0.0018,
+     "mean": 0.0042,
+     "median": 0.004,
+     "n": 26,
+     "vs_mean": 0.44,
+     "vs_median": 0.47
+    },
+    "save_rate": {
+     "value": 0.0104,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.59,
+     "vs_median": 0.84
+    },
+    "follow_rate": {
+     "value": 0.0018,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.79,
+     "vs_median": 0.76
+    },
     "avg_watch_s": {
-     "value": 10.25,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 0.56,
-     "vs_median": 0.59
+     "value": 14.67,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.85,
+     "vs_median": 0.9
     },
     "full_rate": {
-     "value": 0.131,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 0.78,
-     "vs_median": 0.84
+     "value": 0.1925,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.13,
+     "vs_median": 1.24
     }
    },
    "meta": {
-    "hook": "specificity",
+    "hook": "emotional",
     "structure": "story",
     "cover": "face",
-    "goal": "share",
+    "goal": "comment",
     "experiment": null,
     "rules": [],
     "backfilled": true
    },
-   "rubric": "startup",
+   "rubric": "story",
    "n_slides": 6,
-   "words": 114
+   "words": 126
+  },
+  {
+   "id": "2026-12-22-1530-vygnali",
+   "issue": "№ 035 · ИХ ВЫГНАЛИ",
+   "topic": "Их выгнали из собственных компаний",
+   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7722133795435973894",
+   "age_h": 11.8,
+   "preliminary": true,
+   "peers_same_age": 2,
+   "score": 0.61,
+   "growth": null,
+   "sources": {
+    "src_for_you": 0.987,
+    "src_profile": 0.01,
+    "src_search": 0.0,
+    "src_follow": 0.002,
+    "src_dm": 0.0,
+    "src_sound": 0.0,
+    "src_other": 0.001
+   },
+   "same_age": {},
+   "account": {
+    "views": {
+     "value": 4109.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.17,
+     "vs_median": 0.93
+    },
+    "reach": null,
+    "likes": {
+     "value": 126.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.1,
+     "vs_median": 0.69
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 3.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.01,
+     "vs_median": 0.38
+    },
+    "saves": {
+     "value": 29.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.08,
+     "vs_median": 0.6
+    },
+    "new_followers": {
+     "value": 2.0,
+     "mean": 41.7941,
+     "median": 6.5,
+     "n": 34,
+     "vs_mean": 0.05,
+     "vs_median": 0.31
+    },
+    "like_rate": {
+     "value": 0.0307,
+     "mean": 0.0511,
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.6,
+     "vs_median": 0.67
+    },
+    "comment_rate": {
+     "value": 0.0,
+     "mean": 0.0006,
+     "median": 0.0004,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "share_rate": {
+     "value": 0.0007,
+     "mean": 0.0042,
+     "median": 0.004,
+     "n": 26,
+     "vs_mean": 0.17,
+     "vs_median": 0.18
+    },
+    "save_rate": {
+     "value": 0.0071,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.4,
+     "vs_median": 0.57
+    },
+    "follow_rate": {
+     "value": 0.0005,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.21,
+     "vs_median": 0.2
+    },
+    "avg_watch_s": {
+     "value": 20.18,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 1.16,
+     "vs_median": 1.24
+    },
+    "full_rate": {
+     "value": 0.2113,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.25,
+     "vs_median": 1.36
+    }
+   },
+   "meta": {
+    "hook": "pattern_interrupt",
+    "structure": "podborka",
+    "cover": "faces",
+    "goal": "comment",
+    "experiment": null,
+    "rules": [],
+    "backfilled": true,
+    "sound": "авто TikTok"
+   },
+   "rubric": "story",
+   "n_slides": 6,
+   "words": 161
+  },
+  {
+   "id": "2026-12-22-2200-dorogie-oshibki",
+   "issue": "№ 037 · ДОРОГИЕ ОШИБКИ",
+   "topic": "Самые дорогие ошибки: Apple за $800 и пицца за миллиард",
+   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7722220622729776391",
+   "age_h": 6.2,
+   "preliminary": true,
+   "peers_same_age": 1,
+   "score": 0.5,
+   "growth": null,
+   "sources": {
+    "src_for_you": 0.986,
+    "src_profile": 0.009,
+    "src_search": 0.0,
+    "src_follow": 0.002,
+    "src_dm": 0.002,
+    "src_sound": 0.0,
+    "src_other": 0.001
+   },
+   "same_age": {},
+   "account": {
+    "views": {
+     "value": 4152.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.17,
+     "vs_median": 0.94
+    },
+    "reach": null,
+    "likes": {
+     "value": 76.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.06,
+     "vs_median": 0.42
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 3.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.01,
+     "vs_median": 0.38
+    },
+    "saves": {
+     "value": 16.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.05,
+     "vs_median": 0.33
+    },
+    "new_followers": {
+     "value": 1.0,
+     "mean": 41.7941,
+     "median": 6.5,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.15
+    },
+    "like_rate": {
+     "value": 0.0183,
+     "mean": 0.0511,
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.36,
+     "vs_median": 0.4
+    },
+    "comment_rate": {
+     "value": 0.0,
+     "mean": 0.0006,
+     "median": 0.0004,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "share_rate": {
+     "value": 0.0007,
+     "mean": 0.0042,
+     "median": 0.004,
+     "n": 26,
+     "vs_mean": 0.17,
+     "vs_median": 0.18
+    },
+    "save_rate": {
+     "value": 0.0039,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.22,
+     "vs_median": 0.31
+    },
+    "follow_rate": {
+     "value": 0.0002,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.1,
+     "vs_median": 0.1
+    },
+    "avg_watch_s": {
+     "value": 29.78,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 1.72,
+     "vs_median": 1.83
+    },
+    "full_rate": {
+     "value": 0.2082,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.23,
+     "vs_median": 1.34
+    }
+   },
+   "meta": {
+    "hook": "specificity",
+    "structure": "podborka",
+    "cover": "face",
+    "goal": "comment",
+    "rules": [
+     "R1",
+     "R3",
+     "R4",
+     "R5",
+     "R6",
+     "R7"
+    ],
+    "experiment": "E1",
+    "sound": "авто TikTok"
+   },
+   "rubric": "finance",
+   "n_slides": 8,
+   "words": 189
   },
   {
    "id": "2026-12-21-1200-grammarly-baraholka",
    "issue": "№ 028 · GRAMMARLY",
    "topic": "Grammarly: от барахолки в 90-х до оценки $13 млрд",
    "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721738219519331585",
-   "age_h": 24.7,
+   "age_h": 37.4,
    "preliminary": true,
-   "peers_same_age": 2,
-   "score": 0.17,
-   "growth": null,
-   "sources": {},
-   "same_age": {},
-   "account": {
+   "peers_same_age": 5,
+   "score": 0.37,
+   "growth": {
+    "views": 24.0,
+    "likes": 0.0,
+    "comments": 0.0,
+    "shares": 0.0,
+    "saves": 0.0,
+    "new_followers": 0.0
+   },
+   "sources": {
+    "src_for_you": 0.843,
+    "src_profile": 0.096,
+    "src_search": 0.001,
+    "src_follow": 0.031,
+    "src_dm": 0.001,
+    "src_sound": 0.0,
+    "src_other": 0.028
+   },
+   "same_age": {
     "views": {
-     "value": 539.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.02,
-     "vs_median": 0.11
+     "value": 563.0,
+     "mean": 3321.8,
+     "median": 4007.0,
+     "n": 5,
+     "vs_mean": 0.17,
+     "vs_median": 0.14
     },
     "reach": null,
     "likes": {
      "value": 29.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.02,
-     "vs_median": 0.15
+     "mean": 143.8,
+     "median": 154.0,
+     "n": 5,
+     "vs_mean": 0.2,
+     "vs_median": 0.19
     },
     "comments": {
      "value": 0.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
+     "mean": 1.0,
+     "median": 1.0,
+     "n": 5,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "shares": {
      "value": 1.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
-     "vs_mean": 0.0,
-     "vs_median": 0.1
+     "mean": 7.6,
+     "median": 5.0,
+     "n": 5,
+     "vs_mean": 0.13,
+     "vs_median": 0.2
     },
     "saves": {
      "value": 8.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.02,
-     "vs_median": 0.13
+     "mean": 34.6,
+     "median": 22.0,
+     "n": 5,
+     "vs_mean": 0.23,
+     "vs_median": 0.36
     },
     "new_followers": {
      "value": 1.0,
-     "mean": 46.6,
+     "mean": 3.0,
+     "median": 1.0,
+     "n": 5,
+     "vs_mean": 0.33,
+     "vs_median": 1.0
+    }
+   },
+   "account": {
+    "views": {
+     "value": 563.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.13
+    },
+    "reach": null,
+    "likes": {
+     "value": 29.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.16
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 1.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.12
+    },
+    "saves": {
+     "value": 8.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.16
+    },
+    "new_followers": {
+     "value": 1.0,
+     "mean": 41.7941,
      "median": 6.5,
-     "n": 30,
+     "n": 34,
      "vs_mean": 0.02,
      "vs_median": 0.15
     },
     "like_rate": {
-     "value": 0.0538,
+     "value": 0.0515,
      "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
-     "vs_mean": 1.05,
-     "vs_median": 1.21
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 1.01,
+     "vs_median": 1.12
     },
     "comment_rate": {
      "value": 0.0,
      "mean": 0.0006,
      "median": 0.0004,
-     "n": 23,
+     "n": 26,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "share_rate": {
-     "value": 0.0019,
-     "mean": 0.0043,
+     "value": 0.0018,
+     "mean": 0.0042,
      "median": 0.004,
-     "n": 23,
-     "vs_mean": 0.43,
-     "vs_median": 0.46
+     "n": 26,
+     "vs_mean": 0.42,
+     "vs_median": 0.45
     },
     "save_rate": {
-     "value": 0.0148,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
-     "vs_mean": 0.83,
-     "vs_median": 1.24
+     "value": 0.0142,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.81,
+     "vs_median": 1.15
     },
     "follow_rate": {
-     "value": 0.0019,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
-     "vs_mean": 0.74,
-     "vs_median": 0.7
+     "value": 0.0018,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.76,
+     "vs_median": 0.73
     },
     "avg_watch_s": {
-     "value": 12.37,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 0.68,
-     "vs_median": 0.71
+     "value": 12.21,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.7,
+     "vs_median": 0.75
     },
     "full_rate": {
-     "value": 0.161,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 0.96,
-     "vs_median": 1.04
+     "value": 0.1596,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 0.94,
+     "vs_median": 1.03
     }
    },
    "meta": {
@@ -950,117 +1333,182 @@
    "issue": "№ 030 · SNAPCHAT",
    "topic": "Эван Шпигель, Snapchat: отказ от $3 млрд",
    "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721808587550706996",
-   "age_h": 20.2,
+   "age_h": 32.8,
    "preliminary": true,
-   "peers_same_age": 2,
-   "score": 0.17,
-   "growth": null,
-   "sources": {},
-   "same_age": {},
-   "account": {
+   "peers_same_age": 5,
+   "score": 0.37,
+   "growth": {
+    "views": 36.0,
+    "likes": 2.0,
+    "comments": 0.0,
+    "shares": 0.0,
+    "saves": 0.0,
+    "new_followers": 0.0
+   },
+   "sources": {
+    "src_for_you": 0.909,
+    "src_profile": 0.043,
+    "src_search": 0.003,
+    "src_follow": 0.042,
+    "src_dm": 0.002,
+    "src_sound": 0.0,
+    "src_other": 0.001
+   },
+   "same_age": {
     "views": {
-     "value": 1091.0,
-     "mean": 26809.2667,
-     "median": 4891.0,
-     "n": 30,
-     "vs_mean": 0.04,
-     "vs_median": 0.22
+     "value": 1127.0,
+     "mean": 3209.0,
+     "median": 4007.0,
+     "n": 5,
+     "vs_mean": 0.35,
+     "vs_median": 0.28
     },
     "reach": null,
     "likes": {
-     "value": 43.0,
-     "mean": 1339.7333,
-     "median": 192.0,
-     "n": 30,
-     "vs_mean": 0.03,
-     "vs_median": 0.22
+     "value": 45.0,
+     "mean": 140.6,
+     "median": 154.0,
+     "n": 5,
+     "vs_mean": 0.32,
+     "vs_median": 0.29
     },
     "comments": {
      "value": 0.0,
-     "mean": 16.2333,
-     "median": 1.5,
-     "n": 30,
+     "mean": 1.0,
+     "median": 1.0,
+     "n": 5,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "shares": {
      "value": 0.0,
-     "mean": 233.4667,
-     "median": 10.0,
-     "n": 30,
+     "mean": 7.8,
+     "median": 5.0,
+     "n": 5,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "saves": {
      "value": 2.0,
-     "mean": 383.7333,
-     "median": 60.0,
-     "n": 30,
-     "vs_mean": 0.01,
-     "vs_median": 0.03
+     "mean": 35.8,
+     "median": 22.0,
+     "n": 5,
+     "vs_mean": 0.06,
+     "vs_median": 0.09
     },
     "new_followers": {
      "value": 0.0,
-     "mean": 46.6,
+     "mean": 3.2,
+     "median": 1.0,
+     "n": 5,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    }
+   },
+   "account": {
+    "views": {
+     "value": 1127.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.05,
+     "vs_median": 0.26
+    },
+    "reach": null,
+    "likes": {
+     "value": 45.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.04,
+     "vs_median": 0.25
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 0.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "saves": {
+     "value": 2.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.01,
+     "vs_median": 0.04
+    },
+    "new_followers": {
+     "value": 0.0,
+     "mean": 41.7941,
      "median": 6.5,
-     "n": 30,
+     "n": 34,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "like_rate": {
-     "value": 0.0394,
+     "value": 0.0399,
      "mean": 0.0511,
-     "median": 0.0446,
-     "n": 23,
-     "vs_mean": 0.77,
-     "vs_median": 0.88
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.78,
+     "vs_median": 0.87
     },
     "comment_rate": {
      "value": 0.0,
      "mean": 0.0006,
      "median": 0.0004,
-     "n": 23,
+     "n": 26,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "share_rate": {
      "value": 0.0,
-     "mean": 0.0043,
+     "mean": 0.0042,
      "median": 0.004,
-     "n": 23,
+     "n": 26,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "save_rate": {
      "value": 0.0018,
-     "mean": 0.018,
-     "median": 0.0119,
-     "n": 23,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
      "vs_mean": 0.1,
-     "vs_median": 0.15
+     "vs_median": 0.14
     },
     "follow_rate": {
      "value": 0.0,
-     "mean": 0.0025,
-     "median": 0.0027,
-     "n": 23,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
      "vs_mean": 0.0,
      "vs_median": 0.0
     },
     "avg_watch_s": {
-     "value": 14.44,
-     "mean": 18.1687,
-     "median": 17.32,
-     "n": 23,
-     "vs_mean": 0.79,
-     "vs_median": 0.83
+     "value": 14.48,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.83,
+     "vs_median": 0.89
     },
     "full_rate": {
-     "value": 0.2256,
-     "mean": 0.1678,
-     "median": 0.1551,
-     "n": 23,
-     "vs_mean": 1.34,
+     "value": 0.2257,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 1.33,
      "vs_median": 1.45
     }
    },
@@ -1076,6 +1524,512 @@
    "rubric": "story",
    "n_slides": 6,
    "words": 115
+  },
+  {
+   "id": "2026-12-20-1900-canva-otkazy",
+   "issue": "№ 025 · CANVA",
+   "topic": "Canva: 100+ отказов инвесторов",
+   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7721433424552103220",
+   "age_h": 57.1,
+   "preliminary": false,
+   "peers_same_age": 8,
+   "score": 0.22,
+   "growth": {
+    "views": 46.0,
+    "reach": 0.0,
+    "likes": 4.0,
+    "comments": 0.0,
+    "shares": 0.0,
+    "saves": 1.0,
+    "new_followers": 0.0
+   },
+   "sources": {
+    "src_for_you": 0.903,
+    "src_profile": 0.074,
+    "src_search": 0.0,
+    "src_follow": 0.008,
+    "src_dm": 0.005,
+    "src_sound": 0.0,
+    "src_other": 0.01
+   },
+   "same_age": {
+    "views": {
+     "value": 1058.0,
+     "mean": 3400.5,
+     "median": 4310.0,
+     "n": 8,
+     "vs_mean": 0.31,
+     "vs_median": 0.25
+    },
+    "reach": {
+     "value": 705.0,
+     "mean": 2634.625,
+     "median": 2432.5,
+     "n": 8,
+     "vs_mean": 0.27,
+     "vs_median": 0.29
+    },
+    "likes": {
+     "value": 50.0,
+     "mean": 165.0,
+     "median": 178.0,
+     "n": 8,
+     "vs_mean": 0.3,
+     "vs_median": 0.28
+    },
+    "comments": {
+     "value": 1.0,
+     "mean": 1.5,
+     "median": 1.0,
+     "n": 8,
+     "vs_mean": 0.67,
+     "vs_median": 1.0
+    },
+    "shares": {
+     "value": 5.0,
+     "mean": 7.875,
+     "median": 7.0,
+     "n": 8,
+     "vs_mean": 0.63,
+     "vs_median": 0.71
+    },
+    "saves": {
+     "value": 17.0,
+     "mean": 51.75,
+     "median": 48.0,
+     "n": 8,
+     "vs_mean": 0.33,
+     "vs_median": 0.35
+    },
+    "new_followers": {
+     "value": 0.0,
+     "mean": 4.625,
+     "median": 4.0,
+     "n": 8,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    }
+   },
+   "account": {
+    "views": {
+     "value": 1058.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.04,
+     "vs_median": 0.24
+    },
+    "reach": {
+     "value": 705.0,
+     "mean": 29177.3846,
+     "median": 4537.0,
+     "n": 26,
+     "vs_mean": 0.02,
+     "vs_median": 0.16
+    },
+    "likes": {
+     "value": 50.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.04,
+     "vs_median": 0.27
+    },
+    "comments": {
+     "value": 1.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.07,
+     "vs_median": 1.0
+    },
+    "shares": {
+     "value": 5.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.62
+    },
+    "saves": {
+     "value": 17.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.05,
+     "vs_median": 0.35
+    },
+    "new_followers": {
+     "value": 0.0,
+     "mean": 41.7941,
+     "median": 6.5,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "like_rate": {
+     "value": 0.0473,
+     "mean": 0.0511,
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.93,
+     "vs_median": 1.03
+    },
+    "comment_rate": {
+     "value": 0.0009,
+     "mean": 0.0006,
+     "median": 0.0004,
+     "n": 26,
+     "vs_mean": 1.64,
+     "vs_median": 2.56
+    },
+    "share_rate": {
+     "value": 0.0047,
+     "mean": 0.0042,
+     "median": 0.004,
+     "n": 26,
+     "vs_mean": 1.12,
+     "vs_median": 1.2
+    },
+    "save_rate": {
+     "value": 0.0161,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.92,
+     "vs_median": 1.3
+    },
+    "follow_rate": {
+     "value": 0.0,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "avg_watch_s": {
+     "value": 10.11,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.58,
+     "vs_median": 0.62
+    },
+    "full_rate": {
+     "value": 0.1287,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 0.76,
+     "vs_median": 0.83
+    }
+   },
+   "meta": {
+    "hook": "specificity",
+    "structure": "story",
+    "cover": "face",
+    "goal": "share",
+    "experiment": null,
+    "rules": [],
+    "backfilled": true
+   },
+   "rubric": "startup",
+   "n_slides": 6,
+   "words": 114
+  },
+  {
+   "id": "2026-12-22-1900-gde-nachinali",
+   "issue": "№ 036 · БЕЗ ОФИСА",
+   "topic": "Где начинались гиганты: багажник, общага, гараж",
+   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7722174664964918549",
+   "age_h": 9.2,
+   "preliminary": true,
+   "peers_same_age": 2,
+   "score": 0.13,
+   "growth": null,
+   "sources": {
+    "src_for_you": 0.932,
+    "src_profile": 0.059,
+    "src_search": 0.0,
+    "src_follow": 0.004,
+    "src_dm": 0.004,
+    "src_sound": 0.0,
+    "src_other": 0.001
+   },
+   "same_age": {},
+   "account": {
+    "views": {
+     "value": 558.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.13
+    },
+    "reach": null,
+    "likes": {
+     "value": 27.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.15
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 0.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "saves": {
+     "value": 6.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.02,
+     "vs_median": 0.12
+    },
+    "new_followers": {
+     "value": 0.0,
+     "mean": 41.7941,
+     "median": 6.5,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "like_rate": {
+     "value": 0.0484,
+     "mean": 0.0511,
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 0.95,
+     "vs_median": 1.05
+    },
+    "comment_rate": {
+     "value": 0.0,
+     "mean": 0.0006,
+     "median": 0.0004,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "share_rate": {
+     "value": 0.0,
+     "mean": 0.0042,
+     "median": 0.004,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "save_rate": {
+     "value": 0.0108,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.61,
+     "vs_median": 0.87
+    },
+    "follow_rate": {
+     "value": 0.0,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "avg_watch_s": {
+     "value": 12.87,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.74,
+     "vs_median": 0.79
+    },
+    "full_rate": {
+     "value": 0.0672,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 0.4,
+     "vs_median": 0.43
+    }
+   },
+   "meta": {
+    "hook": "curiosity_gap",
+    "structure": "podborka",
+    "cover": "faces",
+    "goal": "save",
+    "rules": [
+     "R1",
+     "R3",
+     "R4",
+     "R5",
+     "R6",
+     "R7"
+    ],
+    "experiment": "E1",
+    "sound": "авто TikTok"
+   },
+   "rubric": "startup",
+   "n_slides": 8,
+   "words": 194
+  },
+  {
+   "id": "2026-12-23-0100-biznes-v-detstve",
+   "issue": "№ 038 · БИЗНЕС В ДЕТСТВЕ",
+   "topic": "Что будущие миллиардеры продавали в детстве",
+   "url": "https://www.tiktok.com/@molodoy.uspeh/photo/7722267192116514054",
+   "age_h": 3.2,
+   "preliminary": true,
+   "peers_same_age": 1,
+   "score": 0.0,
+   "growth": null,
+   "sources": {
+    "src_for_you": 0.468,
+    "src_profile": 0.532,
+    "src_search": 0.0,
+    "src_follow": 0.0,
+    "src_dm": 0.0,
+    "src_sound": 0.0,
+    "src_other": 0.0
+   },
+   "same_age": {},
+   "account": {
+    "views": {
+     "value": 18.0,
+     "mean": 24484.3529,
+     "median": 4407.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "reach": null,
+    "likes": {
+     "value": 2.0,
+     "mean": 1210.3529,
+     "median": 182.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.01
+    },
+    "comments": {
+     "value": 0.0,
+     "mean": 14.3235,
+     "median": 1.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "shares": {
+     "value": 0.0,
+     "mean": 209.0588,
+     "median": 8.0,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "saves": {
+     "value": 0.0,
+     "mean": 346.5,
+     "median": 48.5,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "new_followers": {
+     "value": 0.0,
+     "mean": 41.7941,
+     "median": 6.5,
+     "n": 34,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "like_rate": {
+     "value": 0.1111,
+     "mean": 0.0511,
+     "median": 0.0459,
+     "n": 26,
+     "vs_mean": 2.18,
+     "vs_median": 2.42
+    },
+    "comment_rate": {
+     "value": 0.0,
+     "mean": 0.0006,
+     "median": 0.0004,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "share_rate": {
+     "value": 0.0,
+     "mean": 0.0042,
+     "median": 0.004,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "save_rate": {
+     "value": 0.0,
+     "mean": 0.0176,
+     "median": 0.0123,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "follow_rate": {
+     "value": 0.0,
+     "mean": 0.0023,
+     "median": 0.0024,
+     "n": 26,
+     "vs_mean": 0.0,
+     "vs_median": 0.0
+    },
+    "avg_watch_s": {
+     "value": 12.65,
+     "mean": 17.3438,
+     "median": 16.305,
+     "n": 26,
+     "vs_mean": 0.73,
+     "vs_median": 0.78
+    },
+    "full_rate": {
+     "value": 0.1277,
+     "mean": 0.1696,
+     "median": 0.1555,
+     "n": 26,
+     "vs_mean": 0.75,
+     "vs_median": 0.82
+    }
+   },
+   "meta": {
+    "hook": "specificity",
+    "structure": "podborka",
+    "cover": "face",
+    "goal": "comment",
+    "rules": [
+     "R1",
+     "R3",
+     "R4",
+     "R5",
+     "R6",
+     "R7"
+    ],
+    "experiment": "E1",
+    "sound": "авто TikTok"
+   },
+   "rubric": "story",
+   "n_slides": 8,
+   "words": 186
   }
  ],
  "unposted": [
@@ -1092,92 +2046,132 @@
  ],
  "groups": {
   "hook": {
-   "emotional": {
-    "n": 1,
-    "median_score": 1.28,
-    "ids": [
-     "2026-12-20-chesky-cereal"
-    ]
-   },
    "relatable": {
     "n": 1,
-    "median_score": 1.09,
+    "median_score": 2.91,
     "ids": [
      "2026-12-20-2200-pervaya-rabota"
     ]
    },
    "curiosity_gap": {
-    "n": 1,
-    "median_score": 0.71,
+    "n": 2,
+    "median_score": 1.2,
     "ids": [
-     "2026-12-22-0900-pervaya-mashina"
+     "2026-12-22-0900-pervaya-mashina",
+     "2026-12-22-1900-gde-nachinali"
     ]
    },
    "contrarian": {
     "n": 1,
-    "median_score": 0.54,
+    "median_score": 2.23,
     "ids": [
      "2026-12-21-1530-ekonomyat-milliardery"
     ]
    },
-   "specificity": {
-    "n": 2,
-    "median_score": 0.17,
+   "emotional": {
+    "n": 1,
+    "median_score": 2.04,
     "ids": [
+     "2026-12-20-chesky-cereal"
+    ]
+   },
+   "pattern_interrupt": {
+    "n": 1,
+    "median_score": 0.61,
+    "ids": [
+     "2026-12-22-1530-vygnali"
+    ]
+   },
+   "specificity": {
+    "n": 4,
+    "median_score": 0.29,
+    "ids": [
+     "2026-12-22-2200-dorogie-oshibki",
+     "2026-12-21-1200-grammarly-baraholka",
      "2026-12-20-1900-canva-otkazy",
-     "2026-12-21-1200-grammarly-baraholka"
+     "2026-12-23-0100-biznes-v-detstve"
     ]
    },
    "provocation": {
     "n": 1,
-    "median_score": 0.17,
+    "median_score": 0.37,
     "ids": [
      "2026-12-21-1900-spiegel-otkaz"
     ]
    }
   },
   "structure": {
-   "story": {
-    "n": 4,
-    "median_score": 0.17,
-    "ids": [
-     "2026-12-20-chesky-cereal",
-     "2026-12-20-1900-canva-otkazy",
-     "2026-12-21-1200-grammarly-baraholka",
-     "2026-12-21-1900-spiegel-otkaz"
-    ]
-   },
    "podborka": {
-    "n": 3,
-    "median_score": 0.71,
+    "n": 7,
+    "median_score": 0.61,
     "ids": [
      "2026-12-20-2200-pervaya-rabota",
      "2026-12-22-0900-pervaya-mashina",
-     "2026-12-21-1530-ekonomyat-milliardery"
+     "2026-12-21-1530-ekonomyat-milliardery",
+     "2026-12-22-1530-vygnali",
+     "2026-12-22-2200-dorogie-oshibki",
+     "2026-12-22-1900-gde-nachinali",
+     "2026-12-23-0100-biznes-v-detstve"
+    ]
+   },
+   "story": {
+    "n": 4,
+    "median_score": 0.37,
+    "ids": [
+     "2026-12-20-chesky-cereal",
+     "2026-12-21-1200-grammarly-baraholka",
+     "2026-12-21-1900-spiegel-otkaz",
+     "2026-12-20-1900-canva-otkazy"
     ]
    }
   },
   "cover": {
-   "face": {
-    "n": 5,
-    "median_score": 0.54,
-    "ids": [
-     "2026-12-20-chesky-cereal",
-     "2026-12-22-0900-pervaya-mashina",
-     "2026-12-21-1530-ekonomyat-milliardery",
-     "2026-12-20-1900-canva-otkazy",
-     "2026-12-21-1900-spiegel-otkaz"
-    ]
-   },
    "faces": {
-    "n": 2,
-    "median_score": 0.63,
+    "n": 4,
+    "median_score": 0.49,
     "ids": [
      "2026-12-20-2200-pervaya-rabota",
-     "2026-12-21-1200-grammarly-baraholka"
+     "2026-12-22-1530-vygnali",
+     "2026-12-21-1200-grammarly-baraholka",
+     "2026-12-22-1900-gde-nachinali"
+    ]
+   },
+   "face": {
+    "n": 7,
+    "median_score": 0.5,
+    "ids": [
+     "2026-12-22-0900-pervaya-mashina",
+     "2026-12-21-1530-ekonomyat-milliardery",
+     "2026-12-20-chesky-cereal",
+     "2026-12-22-2200-dorogie-oshibki",
+     "2026-12-21-1900-spiegel-otkaz",
+     "2026-12-20-1900-canva-otkazy",
+     "2026-12-23-0100-biznes-v-detstve"
     ]
    }
   },
-  "experiment": {}
+  "experiment": {
+   "E1": {
+    "n": 3,
+    "median_score": 0.13,
+    "ids": [
+     "2026-12-22-2200-dorogie-oshibki",
+     "2026-12-22-1900-gde-nachinali",
+     "2026-12-23-0100-biznes-v-detstve"
+    ]
+   }
+  },
+  "sound": {
+   "авто TikTok": {
+    "n": 4,
+    "median_score": 0.32,
+    "ids": [
+     "2026-12-22-1530-vygnali",
+     "2026-12-22-2200-dorogie-oshibki",
+     "2026-12-22-1900-gde-nachinali",
+     "2026-12-23-0100-biznes-v-detstve"
+    ]
+   }
+  }
  }
 }

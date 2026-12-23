@@ -362,7 +362,7 @@ def report(find, res=None):
     title = f"ЕЖЕДНЕВНЫЙ AI-МАРКЕТИНГ | {day}"
     if find.get("error"):
         return f"{title}\n\nАнализ не выполнен: {find['error']}"
-    posts = [x for x in res["posts"] if x["score"] is not None]
+    posts = [x for x in res["posts"] if x["score"] is not None and x["age_h"] >= 6]     # моложе 6 ч ещё не разогнаны
     good = [x for x in posts if x["score"] >= 1][:2]
     weak = [x for x in reversed(posts) if x["score"] < 1][:2]
     bul = lambda xs, empty: "\n".join(f"• {t}" for t in xs) if xs else empty
