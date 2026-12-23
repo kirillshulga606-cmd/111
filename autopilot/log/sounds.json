@@ -453,9 +453,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-23T17:00:00+00:00",
+  "used_in": [
+   "2026-12-23-1900-imya-sluchayno"
+  ],
+  "round": 1
  },
  {
   "id": "7405905874588289040",
