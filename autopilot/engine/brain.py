@@ -177,7 +177,7 @@ def ingest(rows, sources=None, at=None, total_views=None):
     for r in rows:                                       # накопительные цифры не падают: падение = ошибка переноса
         was = last.get(str(r["video_id"]))
         for k in ("views", "likes", "shares", "saves"):
-            if was and was[k] and (r[WIN[k]] or 0) < was[k] * 0.9:
+            if was and was[k] and r[WIN[k]] is not None and r[WIN[k]] < was[k] * 0.9:      # null = Windsor не отдал, это не падение
                 sys.exit(f"пост {r['video_id']}: {NAMES[k]} упали с {was[k]:.0f} до {r[WIN[k]]}: снимок не записан, проверь перенос цифр")
     shares = {}
     for s in sources or []:
