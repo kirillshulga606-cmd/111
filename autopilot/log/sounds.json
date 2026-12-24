@@ -367,9 +367,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T20:00:00+00:00",
+  "used_in": [
+   "2026-12-24-2200-ne-ekonomyat"
+  ],
+  "round": 1
  },
  {
   "id": "7645702936512972841",
