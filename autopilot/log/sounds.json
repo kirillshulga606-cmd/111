@@ -466,9 +466,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T10:00:00+00:00",
+  "used_in": [
+   "2026-12-24-1200-o-dolgah"
+  ],
+  "round": 1
  },
  {
   "id": "6696415780231186433",
