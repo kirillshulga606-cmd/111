@@ -496,9 +496,11 @@
   "dur": 18,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T23:00:00+00:00",
+  "used_in": [
+   "2026-12-25-0100-na-grani"
+  ],
+  "round": 1
  },
  {
   "id": "7674698285067881223",
