@@ -452,9 +452,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T23:00:00+00:00",
+  "used_in": [
+   "2026-12-26-0100-pervye-klienty"
+  ],
+  "round": 1
  },
  {
   "id": "6735043587043493889",
