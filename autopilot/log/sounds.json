@@ -539,9 +539,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T20:00:00+00:00",
+  "used_in": [
+   "2026-12-25-2200-chemu-uchitsya"
+  ],
+  "round": 1
  },
  {
   "id": "7559490622731765776",
