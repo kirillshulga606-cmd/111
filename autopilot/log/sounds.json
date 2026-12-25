@@ -380,9 +380,11 @@
   "dur": 123,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T17:00:00+00:00",
+  "used_in": [
+   "2026-12-25-1900-pervaya-sdelka"
+  ],
+  "round": 1
  },
  {
   "id": "7522473058729937686",
