@@ -1,6 +1,7 @@
 """Ночной разбор MY. usage:
   python3 stats.py                      снимок цифр + сводка (пишет log/db/metrics.jsonl)
   python3 stats.py --report f.json      показать отчёт; --send отправить Боссу в Telegram без звука
+Telegram: только общие цифры с t.me/s (подписчики, просмотры и реакции постов), пишет log/db/tg.jsonl. Списки людей не собирать.
 f.json: {"found": [...], "changed": [...], "plan": [...]} или {"error": "..."}
 --file X.json: взять ответ статистики из файла (для проверки)."""
 import glob, json, os, re, statistics, sys, urllib.request
@@ -61,6 +62,50 @@ def summary(rs):
         lines.append(f"{r['ours']['run']} | {r['age_h']} ч | {rel} | " + " ".join(f"{k}={v:.3g}" for k, v in r["m"].items()) + ("" if (r["age_h"] or 0) >= 48 else " | предварительно"))
     return "\n".join(lines)
 
+TG = os.path.join(ROOT, "log", "db", "tg.jsonl")
+
+def num(x):
+    x = x.strip().replace(" ", "")
+    return int(float(x[:-1]) * {"K": 1000, "M": 10**6}[x[-1]]) if x[-1:] in ("K", "M") else int(x or 0)
+
+def tg_parse(page, now):
+    m = re.search(r'counter_value">([^<]+)</span>\s*<span class="counter_type">subscriber', page)
+    if not m:
+        return None  # разметка изменилась или канал не открылся: цифры не выдумываем
+    posts = []
+    for block in page.split('data-post="')[1:]:
+        v = re.search(r'message_views">([^<]+)<', block); d = re.search(r'<time datetime="([^"]+)"', block)
+        if v and d:
+            reacts = re.findall(r'<span class="tgme_reaction[^"]*">(?:(?!</span>).)*?(?:</(?:i|tg-emoji)>)\s*([\d.KM]+)</span>', block, re.S)
+            age = (now - datetime.fromisoformat(d.group(1))).total_seconds() / 3600
+            posts.append({"id": block.split('"')[0], "published": d.group(1), "age_h": round(age, 1), "views": num(v.group(1)), "reactions": sum(map(num, reacts))})
+    return {"subscribers": num(m.group(1)), "posts": posts}
+
+def tg_snapshot(now):
+    r = urllib.request.Request("https://t.me/s/molodoy_uspeh_AI", headers={"user-agent": "Mozilla/5.0"})
+    d = tg_parse(urllib.request.urlopen(r, timeout=60).read().decode(), now)
+    if not d:
+        return "Telegram: цифры прочитать не получилось"
+    os.makedirs(os.path.dirname(TG), exist_ok=True)
+    with open(TG, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"at": now.isoformat(), **d}) + "\n")
+    return tg_summary()
+
+def tg_summary():
+    if not os.path.exists(TG):
+        return ""
+    h = [json.loads(l) for l in open(TG, encoding="utf-8")]
+    last, now = h[-1], datetime.fromisoformat(h[-1]["at"])
+    def ago(days):  # ближайший снимок не моложе days суток (с запасом 3 ч)
+        old = [x for x in h if (now - datetime.fromisoformat(x["at"])).total_seconds() >= days * 86400 - 3 * 3600]
+        return f"{last['subscribers'] - old[-1]['subscribers']:+d}" if old else "нет данных"
+    fresh = [p["views"] for p in last["posts"] if 24 <= p["age_h"] <= 168]
+    out = f"Telegram: {last['subscribers']} подписчиков, за сутки {ago(1)}, за неделю {ago(7)}"
+    if fresh:
+        med = statistics.median(fresh)
+        out += f". Пост за неделю: медиана {med:g} просмотров ({med / max(last['subscribers'], 1):.0%} подписчиков), реакций всего {sum(p['reactions'] for p in last['posts'] if p['age_h'] <= 168)}"
+    return out
+
 def report(f, send):
     d = json.load(open(f, encoding="utf-8"))
     day = datetime.now().strftime("%d.%m")
@@ -70,7 +115,7 @@ def report(f, send):
         rs = json.loads(open(DB, encoding="utf-8").read().splitlines()[-1])["posts"]
         mine = sorted((r for r in rs if r["ours"]), key=lambda r: -r["m"].get("views", 0))
         name = lambda r: f"{r['ours']['title']}: {r['m'].get('views', 0):g} просмотров"
-        parts = [f"MY, разбор {day}. Моих каруселей в статистике: {len(mine)}"]
+        parts = [f"MY, разбор {day}. Моих каруселей в статистике: {len(mine)}"] + ([tg_summary()] if tg_summary() else [])
         if mine:
             parts.append("Лучшие:\n" + "\n".join(name(r) for r in mine[:3]))
         if len(mine) > 3:
@@ -95,3 +140,5 @@ if __name__ == "__main__":
         with open(DB, "a", encoding="utf-8") as f:
             f.write(json.dumps({"at": now.isoformat(), "posts": rs}, ensure_ascii=False) + "\n")
         print(summary(rs) if rs else "постов в статистике пока нет")
+        if "--file" not in sys.argv:
+            print(tg_snapshot(now))
