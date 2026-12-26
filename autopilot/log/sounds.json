@@ -517,9 +517,11 @@
   "dur": 18,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T10:00:00+00:00",
+  "used_in": [
+   "2026-12-26-1200-s-chego-kopit"
+  ],
+  "round": 1
  },
  {
   "id": "6841568473596823553",
