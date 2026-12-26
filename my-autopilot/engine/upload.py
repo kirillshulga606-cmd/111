@@ -2,6 +2,7 @@
 Если рядом со spec.json есть telegram.txt и telegram.png, они уходят постом в Telegram (/api/tg-post).
 usage: python3 upload.py SPEC.json OUT_DIR "2026-12-27 13:00"   (AP_URL меняет адрес воркера)
 Отказывает, если: есть замечания рендера, ссылок нет в Telegram, картинка или сайт уже были."""
+import html
 import re
 import hashlib, json, os, random, subprocess, sys, urllib.request
 from datetime import datetime
@@ -63,6 +64,9 @@ def main(spec_path, out, slot_local):
             sys.exit("есть telegram.txt, но нет telegram.png")
         if "\u2014" in text or len(text) > 4096 or any(ord(c) > 0x2600 for c in text):
             sys.exit("в посте длинное тире, эмодзи или он слишком длинный")
+        seen = len(html.unescape(re.sub(r"<[^>]+>", "", text)).encode("utf-16-le")) // 2
+        if seen > 1000:  # длиннее 1024 Telegram не берёт одной подписью к картинке
+            sys.exit(f"пост слишком длинный: {seen} знаков без разметки, нужно не больше 1000")
         if tg_html_error(text):
             sys.exit("разметка поста: " + tg_html_error(text))
         bad = [l for l in links if l.lower().split("//")[-1] not in text.lower()]
