@@ -30,10 +30,10 @@ async function zerPost(env, origin, item) {
     tiktokSettings: { draft: true, privacy_level: "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), content_preview_confirmed: true, express_consent_given: true } };
   return zerResult(await zer(c.key, "/posts", body, `my-${item.id}`)); // черновик: музыку ставит и публикует сам Босс
 }
-async function notify(env, text) {
+async function notify(env, text, silent) {
   const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token);
   const chat = (b && b.chat) || (await env.DB.get("admin:chat")); if (!token || !chat) return { ok: false, description: "no bot" };
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000) }) });
+  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), disable_notification: !!silent }) });
   return r.json();
 }
 async function publish(env, origin, key, item) {
@@ -82,7 +82,12 @@ export default {
       it.tt = await zerPost(env, url.origin, it); if (live(it.tt)) it.status = "published"; await env.DB.put(key, JSON.stringify(it), { expirationTtl: 60 * DAY });
       return json({ ok: live(it.tt), tt: it.tt });
     }
-    if (p === "/api/notify" && req.method === "POST") return json(await notify(env, String((await req.json()).text || "")));
+    if (p === "/api/stats") {
+      const c = await zerCfg(env); if (!c) return json({ error: "no account" }, 502);
+      const j = await zer(c.key, `/analytics?accountId=${c.account}&limit=100&page=${Number(url.searchParams.get("page")) || 1}`);
+      return json(j, j.http);
+    }
+    if (p === "/api/notify" && req.method === "POST") { const b = await req.json(); return json(await notify(env, String(b.text || ""), b.silent)); }
     return json({ error: "unknown" }, 404);
   },
 };
