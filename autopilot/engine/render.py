@@ -10,7 +10,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import gen6
+import gen6, cover
 
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or "/opt/pw-browsers/chromium"
 BASE = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
@@ -32,6 +32,8 @@ def shot(html, png):
 def main(spec_path, out):
     spec = json.load(open(spec_path))
     spec.setdefault("photos_dir", os.path.join(os.path.dirname(os.path.abspath(spec_path)), "photos"))
+    if spec["slides"][0].get("faces"):                   # Босс 23.12: все герои вместе на обложке
+        cover.build(spec, spec["photos_dir"])
     tmp = tempfile.mkdtemp(prefix="ap-html-")
     ov, status, total = {}, {}, len(spec["slides"]) + 1
     for attempt in range(14):
@@ -50,7 +52,9 @@ def main(spec_path, out):
             s = spec["slides"][n - 1] if n < total else {}
             o = ov.setdefault(str(n), {})
             top = o.get("top", s.get("top", 330 if n == 1 else 400))
-            if top > 140:
+            if "H1_WIDE" in status[n]:                     # строка заголовка шире безопасной зоны: только шрифт
+                o["head_size"] = o.get("head_size", s.get("head_size", 62 if n == 1 else 70)) - 4
+            elif top > 140:
                 o["top"] = max(120, top - 70)
             else:
                 o["head_size"] = o.get("head_size", s.get("head_size", 62 if n == 1 else 70)) - 4

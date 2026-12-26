@@ -52,7 +52,7 @@ GRID = "rgba(253,253,253,0.16)"
 # Босс 21.12: фото сверху, текст снизу и НЕ налазит на фото. Фото заканчивается
 # (уходит в чёрный) там, где начинается текст, поэтому его высота считается по тексту.
 FIT = """const ph=document.getElementById('ph'),tx=document.getElementById('txt');if(ph&&tx){const top=tx.getBoundingClientRect().top-%d;ph.style.height=Math.min(ph.offsetHeight,Math.max(600,Math.round(top/0.93)))+'px'}""" % OFF
-CHECK = """let bad=[];document.querySelectorAll('#zone *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>%d||r.bottom>%d||r.left<%d||r.top<%d))bad.push(e.tagName+':'+Math.round(r.right)+'x'+Math.round(r.bottom)+':'+(e.innerText||'').slice(0,25))});const im=[...document.images].filter(i=>!i.complete||!i.naturalWidth);if(im.length)bad.push('IMG_MISSING');document.title=bad.length?'BAD '+bad.slice(0,4).join(' | '):'OK'""" % (ZX + ZW + 1, ZY + ZH + 1, ZX - 1, ZY - 1)
+CHECK = """let bad=[];document.querySelectorAll('#zone *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>%d||r.bottom>%d||r.left<%d||r.top<%d))bad.push(e.tagName+':'+Math.round(r.right)+'x'+Math.round(r.bottom)+':'+(e.innerText||'').slice(0,25))});document.querySelectorAll('#zone h1').forEach(e=>{const w=document.createRange();w.selectNodeContents(e);const r=w.getBoundingClientRect();if(r.right>%d)bad.push('H1_WIDE:'+Math.round(r.right))});const im=[...document.images].filter(i=>!i.complete||!i.naturalWidth);if(im.length)bad.push('IMG_MISSING');document.title=bad.length?'BAD '+bad.slice(0,4).join(' | '):'OK'""" % (ZX + ZW + 1, ZY + ZH + 1, ZX - 1, ZY - 1, ZX + ZW + 1)
 
 
 def build(spec, out, ov=None):

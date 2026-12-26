@@ -1,0 +1,11 @@
+c-buffett.jpg https://fortune.com/img-assets/wp-content/uploads/2026/12/GettyImages-145775943-e1797280269401.jpg
+c-gates.jpg, 03-gates.jpg https://fortune.com/img-assets/wp-content/uploads/2026/12/GettyImages-499414264-e1796659597780.jpg
+c-branson.jpg https://fortune.com/img-assets/wp-content/uploads/2025/04/GettyImages-534380364-e1745419949930.jpg
+c-dalio.jpg https://fortune.com/img-assets/wp-content/uploads/2026/09/GettyImages-2256941217-e1790072155592.jpg
+c-bezos.jpg photostock/bezos/03.jpg
+02-buffett.jpg https://fortune.com/img-assets/wp-content/uploads/2026/12/GettyImages-451880974.jpg
+04-branson.jpg https://fortune.com/img-assets/wp-content/uploads/2025/03/GettyImages-76025465-e1743417448910.jpg
+05-dalio.jpg https://fortune.com/img-assets/wp-content/uploads/2026/08/GettyImages-2243629590.jpg
+06-bezos.jpg https://fortune.com/img-assets/wp-content/uploads/2026/11/GettyImages-51042943-e1795542447875.jpg
+07-umbrella.jpg https://images.pexels.com/photos/10339885/pexels-photo-10339885.jpeg
+Факты (по выдаче поиска): Баффет fool.com/investing/2025/12/21 (акции BRK -23% в 1999), kiplinger.com (Nasdaq -78%), gobankingrates.com (не понимал интернет-бизнес, над ним смеялись); Гейтс qz.com/work/1213317 (запас на год, страх за зарплаты); Брэнсон блог virgin.com и cnbc.com 2019/12/30 (747 на год, Boeing готов забрать); Далио видео/Principles, acquirersmultiple.com (15 потоков, ~80% риска); Безос benzinga.com 45166556 и barchart.com (70% инвесторам и родителям)

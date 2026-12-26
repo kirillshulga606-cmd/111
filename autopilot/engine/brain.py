@@ -19,6 +19,8 @@ from statistics import mean, median
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import cover
 ROOT = os.path.dirname(HERE)
 DB = os.environ.get("AP_DB", os.path.join(ROOT, "log", "db"))
 CFG = json.load(open(os.path.join(ROOT, "config.json")))
@@ -175,7 +177,7 @@ def ingest(rows, sources=None, at=None, total_views=None):
     for r in rows:                                       # накопительные цифры не падают: падение = ошибка переноса
         was = last.get(str(r["video_id"]))
         for k in ("views", "likes", "shares", "saves"):
-            if was and was[k] and (r[WIN[k]] or 0) < was[k] * 0.9:
+            if was and was[k] and r[WIN[k]] is not None and r[WIN[k]] < was[k] * 0.9:      # null = Windsor не отдал, это не падение
                 sys.exit(f"пост {r['video_id']}: {NAMES[k]} упали с {was[k]:.0f} до {r[WIN[k]]}: снимок не записан, проверь перенос цифр")
     shares = {}
     for s in sources or []:
@@ -311,7 +313,7 @@ def brief():
     for st, title in names.items():
         print(f"\n{title}")
         for r in know.get("rules", []):
-            if r["status"] == st:
+            if r["status"] == st:                            # locked = решение Босса, анализ его не отменяет
                 print(f"- {r['id']} [{r['area']}] {r['text']} (наблюдений: {len(r.get('evidence', []))})")
     print("\nЭКСПЕРИМЕНТЫ")
     for e in know.get("experiments", []):
@@ -340,7 +342,7 @@ def problems(spec):
         bad.append(f"meta.experiment: null или один из {sorted(exps)}")
     if not (spec.get("final") or {}).get("head") or not (spec.get("final") or {}).get("text"):
         bad.append("final.head и final.text: финал про Telegram, связанный с темой карусели (Босс 22.12)")
-    return bad
+    return bad + cover.problems(spec)                       # все герои на обложке, имена в заголовках (Босс 23.12)
 
 
 # ── отчёт ────────────────────────────────────────────────────

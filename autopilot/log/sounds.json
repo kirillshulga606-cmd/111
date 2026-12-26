@@ -42,9 +42,11 @@
   "dur": 29,
   "source": "избранное",
   "post": "7719515564628036870",
-  "last_used": "2026-12-15T13:03:06+00:00",
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T13:30:00+00:00",
+  "used_in": [
+   "2026-12-24-1530-pridumali-ne-dlya-togo"
+  ],
+  "round": 1
  },
  {
   "id": "7575536643835235073",
@@ -281,9 +283,11 @@
   "dur": 27,
   "source": "избранное",
   "post": "7720260416978390324",
-  "last_used": "2026-12-17T13:13:30+00:00",
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T17:00:00+00:00",
+  "used_in": [
+   "2026-12-24-1900-na-kon"
+  ],
+  "round": 1
  },
  {
   "id": "7419723158959852321",
@@ -352,9 +356,11 @@
   "dur": 148,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T13:30:00+00:00",
+  "used_in": [
+   "2026-12-26-1530-proverit-ideyu"
+  ],
+  "round": 1
  },
  {
   "id": "7718670579696551988",
@@ -363,9 +369,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T20:00:00+00:00",
+  "used_in": [
+   "2026-12-24-2200-ne-ekonomyat"
+  ],
+  "round": 1
  },
  {
   "id": "7645702936512972841",
@@ -374,9 +382,11 @@
   "dur": 123,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T17:00:00+00:00",
+  "used_in": [
+   "2026-12-25-1900-pervaya-sdelka"
+  ],
+  "round": 1
  },
  {
   "id": "7522473058729937686",
@@ -398,9 +408,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T13:30:00+00:00",
+  "used_in": [
+   "2026-12-25-1530-zvezdy-milliard"
+  ],
+  "round": 1
  },
  {
   "id": "7465328181345191952",
@@ -420,9 +432,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T17:00:00+00:00",
+  "used_in": [
+   "2026-12-26-1900-utro-milliarderov"
+  ],
+  "round": 1
  },
  {
   "id": "7632450894264748049",
@@ -431,9 +445,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T20:00:00+00:00",
+  "used_in": [
+   "2026-12-26-2200-pered-pokupkoy"
+  ],
+  "round": 1
  },
  {
   "id": "6757275809485948929",
@@ -442,9 +458,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T23:00:00+00:00",
+  "used_in": [
+   "2026-12-26-0100-pervye-klienty"
+  ],
+  "round": 1
  },
  {
   "id": "6735043587043493889",
@@ -453,9 +471,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-23T17:00:00+00:00",
+  "used_in": [
+   "2026-12-23-1900-imya-sluchayno"
+  ],
+  "round": 1
  },
  {
   "id": "7405905874588289040",
@@ -464,9 +484,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T10:00:00+00:00",
+  "used_in": [
+   "2026-12-24-1200-o-dolgah"
+  ],
+  "round": 1
  },
  {
   "id": "6696415780231186433",
@@ -475,9 +497,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T10:00:00+00:00",
+  "used_in": [
+   "2026-12-25-1200-ne-poteryat"
+  ],
+  "round": 1
  },
  {
   "id": "7558134740472302358",
@@ -486,9 +510,11 @@
   "dur": 18,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-24T23:00:00+00:00",
+  "used_in": [
+   "2026-12-25-0100-na-grani"
+  ],
+  "round": 1
  },
  {
   "id": "7674698285067881223",
@@ -497,9 +523,11 @@
   "dur": 18,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T10:00:00+00:00",
+  "used_in": [
+   "2026-12-26-1200-s-chego-kopit"
+  ],
+  "round": 1
  },
  {
   "id": "6841568473596823553",
@@ -508,9 +536,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-23T23:00:00+00:00",
+  "used_in": [
+   "2026-12-24-0100-pervyy-million"
+  ],
+  "round": 1
  },
  {
   "id": "6854870986957785089",
@@ -519,9 +549,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-25T20:00:00+00:00",
+  "used_in": [
+   "2026-12-25-2200-chemu-uchitsya"
+  ],
+  "round": 1
  },
  {
   "id": "7559490622731765776",
