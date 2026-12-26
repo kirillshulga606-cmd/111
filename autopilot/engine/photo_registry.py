@@ -155,17 +155,22 @@ def find(path, reg):
 def spec_photos(spec_path):
     spec = json.load(open(spec_path, encoding="utf-8"))
     d = spec.get("photos_dir", os.path.join(os.path.dirname(os.path.abspath(spec_path)), "photos"))
-    return spec, [(i, os.path.join(d, s["photo"])) for i, s in enumerate(spec["slides"], 1)]
+    out = []
+    for i, s in enumerate(spec["slides"], 1):
+        # обложка «все герои вместе» (Босс 23.12): проверяем исходники коллажа, а не сам коллаж
+        out += [(i, os.path.join(d, p)) for p in ([f["photo"] for f in s["faces"]] if s.get("faces") else [s["photo"]])]
+    return spec, out
 
 
-def check(photos, skip_id=None):
-    """Список повторов (текст). Пусто = все кадры новые."""
+def check(photos, skip_id=None, cover=0):
+    """Список повторов (текст). Пусто = все кадры новые.
+    cover: сколько первых кадров это лица обложки-коллажа; им можно совпасть с внутренним слайдом этой же карусели."""
     reg, bad = registry(skip_id), []
     seen = []
-    for name, p in photos:
+    for k, (name, p) in enumerate(photos):
         n, hit = find(p, reg)
         f = features(load(p))
-        twin = next((s for s, g in seen if inliers(f, g) >= MIN_INLIERS), None)
+        twin = next((s for j, (s, g) in enumerate(seen) if not (j < cover <= k) and inliers(f, g) >= MIN_INLIERS), None)
         seen.append((name, f))
         if hit:
             bad.append(f"ПОВТОР {name} {os.path.basename(p)}: этот снимок или кадр с той же съёмки уже был в {used_text(hit)} (реестр {hit['file']}, точек {n})")
@@ -180,7 +185,7 @@ def check(photos, skip_id=None):
 
 def check_spec(spec_path):
     spec, photos = spec_photos(spec_path)
-    return check([(f"слайд {i}", p) for i, p in photos], spec["id"])
+    return check([(f"слайд {i}", p) for i, p in photos], spec["id"], len(spec["slides"][0].get("faces") or []))
 
 
 def add_photo(idx, path, name, use):
@@ -197,8 +202,10 @@ def add_photo(idx, path, name, use):
 def add_spec(spec_path):
     spec, photos = spec_photos(spec_path)
     idx = read_index()
-    for i, p in photos:
-        add_photo(idx, p, f"{spec['id']}-{i:02d}.jpg", {"id": spec["id"], "issue": spec["issue"].split("·")[0].strip(), "slide": i})
+    names = [f"{i:02d}" for i, _ in photos]
+    for k, (i, p) in enumerate(photos):
+        nth = names[:k].count(names[k])                      # несколько лиц обложки: 01, 01-2, 01-3
+        add_photo(idx, p, f"{spec['id']}-{i:02d}{f'-{nth + 1}' if nth else ''}.jpg", {"id": spec["id"], "issue": spec["issue"].split("·")[0].strip(), "slide": i})
     write_index(idx)
     print(f"В реестр записано {len(photos)} фото выпуска {spec['id']}, всего {len(idx)}")
 
