@@ -24,4 +24,6 @@ const n = calls.filter((c) => c[0].endsWith("/posts")).length; await req("/api/r
 t(calls.filter((c) => c[0].endsWith("/posts")).length === n, "no double post");
 mode = "bad"; await req("/api/queue", { method: "POST", body: JSON.stringify({ id: "y", slot: past2, n: 6 }) }); await req("/api/run-now", { method: "POST" });
 st = await (await req("/api/state")).json(); t(st.items.find((i) => i.id === "y").status === "failed", "failed"); t(calls.some((c) => c[0].includes("sendMessage")), "alert");
+mode = "ok"; await req("/api/queue", { method: "POST", body: JSON.stringify({ id: "z", slot: new Date(Date.now() - 180000).toISOString(), n: 6, music: { id: "123" } }) }); await req("/api/run-now", { method: "POST" });
+const z = JSON.parse(calls.filter((c) => c[0].endsWith("/posts")).pop()[1]).tiktokSettings; t(z.draft === false && z.musicSoundInfo.musicSoundId === "123", "sound");
 console.log(`ok ${ok}, fail ${fail}`); process.exit(fail ? 1 : 0);

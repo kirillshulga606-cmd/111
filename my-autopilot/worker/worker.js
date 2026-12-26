@@ -24,11 +24,14 @@ async function zerCfg(env) {
 }
 async function zerPost(env, origin, item) {
   const c = await zerCfg(env); if (!c) return { status: "failed", error: "TikTok MY не найден в Zernio" };
+  if (item.music && item.tt && item.tt.status === "failed") { item.music_refused = item.music; item.music = null; item.tt = null; } // звук не приняли: тот же пост с музыкой TikTok
   if (item.tt && item.tt.id) return zerResult(await zer(c.key, `/posts/${item.tt.id}${item.tt.status === "failed" ? "/retry" : ""}`, item.tt.status === "failed" ? {} : undefined), item.tt);
   const body = { content: (item.title || "").slice(0, 89), publishNow: true, platforms: [{ platform: "tiktok", accountId: c.account }],
     mediaItems: Array.from({ length: item.n }, (_, i) => ({ type: "image", url: `${origin}/m/${item.id}/${String(i + 1).padStart(2, "0")}.jpg` })),
-    tiktokSettings: { draft: true, privacy_level: "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), content_preview_confirmed: true, express_consent_given: true } };
-  return zerResult(await zer(c.key, "/posts", body, `my-${item.id}`)); // черновик: музыку ставит и публикует сам Босс
+    tiktokSettings: { draft: !!item.draft, ...(item.draft ? {} : item.music ? { musicSoundInfo: { musicSoundId: item.music.id } } : { auto_add_music: true }), privacy_level: "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), content_preview_confirmed: true, express_consent_given: true } };
+  const out = zerResult(await zer(c.key, "/posts", body, `my-${item.id}${item.music_refused ? "-2" : ""}`));
+  if (item.music && !item.draft && out.status === "failed" && (out.id || /^4\d\d/.test(out.error || ""))) { item.tt = out; return zerPost(env, origin, item); }
+  return out;
 }
 async function notify(env, text, silent) {
   const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token);
@@ -40,7 +43,7 @@ async function publish(env, origin, key, item) {
   item.tt = await zerPost(env, origin, item).catch((e) => ({ status: "failed", error: String(e) }));
   item.status = live(item.tt) ? "published" : "failed";
   await env.DB.put(key, JSON.stringify(item), { expirationTtl: 60 * DAY });
-  if (item.status === "failed") await notify(env, `⚠️ MY: карусель «${item.title || item.id}» не попала в черновики: ${item.tt.error || "ошибка"}`);
+  if (item.status === "failed") await notify(env, `⚠️ MY: карусель «${item.title || item.id}» не опубликовалась: ${item.tt.error || "ошибка"}`);
 }
 async function queue(env) {
   const names = []; let cursor;

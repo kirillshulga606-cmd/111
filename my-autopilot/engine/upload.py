@@ -1,7 +1,7 @@
 """Поставить готовую карусель MY в очередь на слот по Кишинёву.
 usage: python3 upload.py SPEC.json OUT_DIR "2026-12-27 13:00"   (AP_URL меняет адрес воркера)
 Отказывает, если: есть замечания рендера, ссылок нет в Telegram, картинка или сайт уже были."""
-import hashlib, json, os, sys, urllib.request
+import hashlib, json, os, random, subprocess, sys, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import tg_check
@@ -14,6 +14,21 @@ def call(method, path, data, ctype="application/json"):
     r = urllib.request.Request(os.environ.get("AP_URL", "https://my-autopilot.vesch-ua.workers.dev").rstrip("/") + path, data=data, method=method,
                                headers={"content-type": ctype, "x-ap-key": KEY, "user-agent": "my-autopilot/1.0"})
     return json.loads(urllib.request.urlopen(r, timeout=60).read())
+
+SOUNDS_USED = os.path.join(HERE, "..", "log", "sounds_used.json")
+SOUNDS_REF = "origin/claude/project-thread-iy1xvu"  # база звуков «Молодого успеха», только читаем
+
+def pick_sound():
+    """Случайный звук из избранного Босса; повтор только когда прошли все."""
+    repo = os.path.join(HERE, "..", "..")
+    subprocess.run(["git", "-C", repo, "fetch", "-q", "origin", "claude/project-thread-iy1xvu"], check=True)
+    raw = subprocess.run(["git", "-C", repo, "show", SOUNDS_REF + ":autopilot/log/sounds.json"], check=True, capture_output=True, text=True).stdout
+    live = [x for x in json.loads(raw) if not x.get("off")]
+    used = json.load(open(SOUNDS_USED)) if os.path.exists(SOUNDS_USED) else []
+    low = min(used.count(x["id"]) for x in live)
+    s = random.choice([x for x in live if used.count(x["id"]) == low and x["id"] not in used[-5:]] or live)
+    json.dump(used + [s["id"]], open(SOUNDS_USED, "w"))
+    return {"id": s["id"]}
 
 def main(spec_path, out, slot_local):
     spec = json.load(open(spec_path, encoding="utf-8"))
@@ -34,7 +49,7 @@ def main(spec_path, out, slot_local):
     for i, f in enumerate(jpgs, 1):
         call("PUT", f"/api/img?id={cid}&n={i:02d}", open(os.path.join(out, "jpg", f), "rb").read(), "image/jpeg")
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Chisinau")).astimezone(ZoneInfo("UTC"))
-    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", "")}
+    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), "music": pick_sound()}
     print(call("POST", "/api/queue", json.dumps(item).encode()))
     used["ids"].append(cid)
     used["images"] += hashes
