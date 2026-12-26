@@ -5,7 +5,6 @@ const TT_USER = "my.all.about.ai", ZER = "https://zernio.com/api/v1", DAY = 8640
 const AP_KEY_SHA = "aefed2264404756549953af3078dca0f36abf05836a0e77760cc7a15696e6a84"; // сам ключ: /mnt/project-files/my/autopilot/api-key.txt
 const json = (o, status = 200) => new Response(JSON.stringify(o, null, 1), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 const html = (b, status = 200) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;max-width:640px;margin:40px auto;padding:0 20px;line-height:1.5">${b}`, { status, headers: { "content-type": "text/html; charset=utf-8" } });
-const FORM = `<h1>MY: автопубликация</h1><p>1. В <a href="https://zernio.com/dashboard" target="_blank">Zernio</a> подключите TikTok @${TT_USER}.<br>2. Скопируйте API-ключ Zernio и вставьте сюда.</p><form method="post"><input name="key" type="password" required autocomplete="off" style="width:100%;font-size:18px;padding:10px"><p><button style="font-size:20px;padding:12px">Сохранить</button></p></form>`;
 async function sha(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
 async function zer(key, path, body, idem) {
   const r = await fetch(ZER + path, { method: body ? "POST" : "GET", headers: { Authorization: `Bearer ${key}`, "content-type": "application/json", ...(idem ? { "Idempotency-Key": idem } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -16,17 +15,20 @@ function zerResult(j, old = {}) {
   return { id: post._id || j.existingPostId || old.id, status: pl.status || post.status || (j.http >= 400 ? "failed" : "unknown"), url: pl.platformPostUrl || old.url, error: pl.errorMessage || (j.http >= 400 ? `${j.http}: ${j.error || j.message || ""}` : undefined) };
 }
 const live = (tt) => !!(tt && tt.id && tt.status !== "failed");
-const refused = (tt) => !!(tt && tt.status === "failed" && (tt.id || /^4\d\d/.test(tt.error || "")));
+// ключ Zernio уже сохранён первым автопилотом (ap:zer): только читаем и находим в нём аккаунт MY
+async function zerCfg(env) {
+  const k = JSON.parse((await env.DB.get("ap:zer")) || "null"); if (!k) return null;
+  const j = await zer(k.key, "/accounts");
+  const a = (j.accounts || []).find((x) => x.platform === "tiktok" && String(x.username || "").replace(/^@/, "").toLowerCase() === TT_USER);
+  return a ? { key: k.key, account: a._id } : null;
+}
 async function zerPost(env, origin, item) {
-  const c = JSON.parse((await env.DB.get("my:zer")) || "null"); if (!c) return { status: "failed", error: "Zernio не подключён" };
-  if (refused(item.tt) && item.music) { item.music_refused = item.music; item.music = null; item.tt = null; }
+  const c = await zerCfg(env); if (!c) return { status: "failed", error: "TikTok MY не найден в Zernio" };
   if (item.tt && item.tt.id) return zerResult(await zer(c.key, `/posts/${item.tt.id}${item.tt.status === "failed" ? "/retry" : ""}`, item.tt.status === "failed" ? {} : undefined), item.tt);
   const body = { content: (item.title || "").slice(0, 89), publishNow: true, platforms: [{ platform: "tiktok", accountId: c.account }],
     mediaItems: Array.from({ length: item.n }, (_, i) => ({ type: "image", url: `${origin}/m/${item.id}/${String(i + 1).padStart(2, "0")}.jpg` })),
-    tiktokSettings: { privacy_level: item.private ? "SELF_ONLY" : "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), ...(item.music ? { musicSoundInfo: { musicSoundId: item.music.id } } : { auto_add_music: true }), content_preview_confirmed: true, express_consent_given: true } };
-  const out = zerResult(await zer(c.key, "/posts", body, `my-${item.id}${item.music_refused ? "-2" : ""}`));
-  if (item.music && refused(out)) { item.tt = out; return zerPost(env, origin, item); }
-  return out;
+    tiktokSettings: { draft: true, privacy_level: "PUBLIC_TO_EVERYONE", allow_comment: true, media_type: "photo", photo_cover_index: 0, description: (item.caption || "").slice(0, 3900), content_preview_confirmed: true, express_consent_given: true } };
+  return zerResult(await zer(c.key, "/posts", body, `my-${item.id}`)); // черновик: музыку ставит и публикует сам Босс
 }
 async function notify(env, text) {
   const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token);
@@ -38,7 +40,7 @@ async function publish(env, origin, key, item) {
   item.tt = await zerPost(env, origin, item).catch((e) => ({ status: "failed", error: String(e) }));
   item.status = live(item.tt) ? "published" : "failed";
   await env.DB.put(key, JSON.stringify(item), { expirationTtl: 60 * DAY });
-  if (item.status === "failed") await notify(env, `⚠️ MY: карусель «${item.title || item.id}» не опубликовалась: ${item.tt.error || "ошибка"}`);
+  if (item.status === "failed") await notify(env, `⚠️ MY: карусель «${item.title || item.id}» не попала в черновики: ${item.tt.error || "ошибка"}`);
 }
 async function queue(env) {
   const names = []; let cursor;
@@ -51,16 +53,6 @@ export default {
     const url = new URL(req.url), p = url.pathname;
     const m = p.match(/^\/m\/([\w-]+)\/(\d\d)\.jpg$/);
     if (m) { const b = await env.DB.get(`my:img:${m[1]}:${m[2]}`, "arrayBuffer"); return b ? new Response(b, { headers: { "content-type": "image/jpeg" } }) : new Response("not found", { status: 404 }); }
-    if (p === "/setup") {
-      if (await env.DB.get("my:zer")) return html("<h1>Уже подключено ✅</h1>");
-      if (req.method !== "POST") return html(FORM);
-      const key = String((await req.formData()).get("key") || "").trim();
-      const j = await zer(key, "/accounts");
-      const a = j.http === 200 && (j.accounts || []).find((x) => x.platform === "tiktok" && String(x.username || "").replace(/^@/, "").toLowerCase() === TT_USER);
-      if (!a) return html(`<p>Не получилось: в Zernio по этому ключу не найден TikTok @${TT_USER}.</p>`, 400);
-      await env.DB.put("my:zer", JSON.stringify({ key, account: a._id }));
-      return html("<h1>Готово ✅</h1><p>Напишите Claude «готово».</p>");
-    }
     if (!p.startsWith("/api/")) return html("<h1>MY Studio</h1>");
     const k = req.headers.get("x-ap-key") || "";
     if (!k || (await sha(k)) !== AP_KEY_SHA) return json({ error: "forbidden" }, 403);
@@ -75,7 +67,7 @@ export default {
       if (old && old.status !== "queued") return json({ error: "slot already used", old }, 409);
       await env.DB.put(key, JSON.stringify({ ...it, slot: new Date(it.slot).toISOString(), status: "queued" }), { expirationTtl: 60 * DAY }); return json({ ok: true });
     }
-    if (p === "/api/state") return json({ now: new Date().toISOString(), autopost: !!(await env.DB.get("my:zer")), items: (await queue(env)).map((x) => x[1]) });
+    if (p === "/api/state") return json({ now: new Date().toISOString(), autopost: !!(await zerCfg(env)), items: (await queue(env)).map((x) => x[1]) });
     if (p === "/api/run-now" && req.method === "POST") {
       for (const [key, it] of await queue(env)) {
         if (it.status !== "queued" || Date.parse(it.slot) > Date.now()) continue;

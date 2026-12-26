@@ -1,5 +1,5 @@
 """Поставить готовую карусель MY в очередь на слот по Кишинёву.
-usage: python3 upload.py SPEC.json OUT_DIR "2026-12-27 13:00"   (AP_URL = адрес воркера)
+usage: python3 upload.py SPEC.json OUT_DIR "2026-12-27 13:00"   (AP_URL меняет адрес воркера)
 Отказывает, если: есть замечания рендера, ссылок нет в Telegram, картинка или сайт уже были."""
 import hashlib, json, os, sys, urllib.request
 from datetime import datetime
@@ -11,7 +11,7 @@ USED = os.path.join(HERE, "..", "log", "used.json")
 KEY = open("/mnt/project-files/my/autopilot/api-key.txt").read().strip()
 
 def call(method, path, data, ctype="application/json"):
-    r = urllib.request.Request(os.environ["AP_URL"].rstrip("/") + path, data=data, method=method,
+    r = urllib.request.Request(os.environ.get("AP_URL", "https://my-autopilot.vesch-ua.workers.dev").rstrip("/") + path, data=data, method=method,
                                headers={"content-type": ctype, "x-ap-key": KEY, "user-agent": "my-autopilot/1.0"})
     return json.loads(urllib.request.urlopen(r, timeout=60).read())
 

@@ -11,15 +11,22 @@
 - Простой язык, как у школьника. Без длинных тире, без выдуманных цифр и фактов. Финал ведёт в Telegram.
 - Картинки только свои рендеры или со свободной лицензией (CC0: polyhaven, ambientcg, quaternius и т. п.), ИИ-подделки под чужой результат не делать. Не повторяются (log/used.json). Источник каждой в photos/SOURCES.txt.
 
+## Расписание и режим (Босс 26.12)
+- 3 слота по Кишинёву: 13:00, 16:00, 22:00. Задача стартует за 45 минут.
+- Пост уходит в ЧЕРНОВИКИ TikTok (Creator Inbox), без музыки. Музыку ставит и публикует Босс сам. Сам ничего не публиковать.
+- TikTok держит максимум 5 неопубликованных черновиков за сутки: ошибка про это = в log/errors.md и коротко Боссу.
+
 ## Один слот
 1. `git pull` на ветке claude/project-thread-qg1xey. Прочитать log/topics.md (темы и сайты не повторять).
 2. Посмотреть канал https://t.me/s/molodoy_uspeh_AI: какие ссылки там есть и ещё не использованы.
+   Один сайт из Telegram = одна отдельная карусель (например, из поста про дизайн выходит 4). Ту же идею не повторять.
 3. Босс постит в Telegram сам (26.12), бот туда не пишет. Если свободных ссылок нет: проверить новые крутые сайты, написать Боссу в тред список для поста и пропустить слот, пока их нет в канале.
 4. runs/ДАТА/ЧЧММ-slug/: photos/, spec.json (id, issue, title, caption с 4-6 хэштегами, tg_links, slides, final).
 5. `python3 engine/render.py spec.json out` → ok; посмотреть out/contact.jpg глазами.
 6. `AP_URL=<воркер> python3 engine/upload.py spec.json out "ДАТА ЧЧ:ММ"`.
-7. В момент слота `POST /api/run-now`, затем `POST /api/post-now?id=` до published (заголовок X-AP-Key из /mnt/project-files/my/autopilot/api-key.txt).
+7. В момент слота `POST /api/run-now`, затем `POST /api/post-now?id=` до published = черновик доставлен (заголовок X-AP-Key из /mnt/project-files/my/autopilot/api-key.txt).
 8. Дописать log/topics.md, commit, push.
 
-## Ещё не подключено
-Воркер не развёрнут, TikTok MY не подключён к Zernio, расписание не создано, анализ (нужен MY в Windsor) после первых постов.
+## Подключено 26.12
+Воркер https://my-autopilot.vesch-ua.workers.dev (Cloudflare, KV course_bot_db, префикс my:), TikTok MY в Zernio (профиль MY). Очередь в KV видна с задержкой до минуты: между upload.py и run-now подождать 90 с.
+Анализа пока нет (нужен MY в Windsor, после первых постов).
