@@ -1,20 +1,15 @@
-короче, если делаешь сайты с нейронкой, ты это точно видел. бежевый фон, две кнопки таблетками, карточки в карточках. норм ровно до того момента, пока не увидишь такой же у соседа.
+<b>короче, если делаешь сайты с нейронкой, ты это точно видел.</b> бежевый фон, две кнопки таблетками, карточки в карточках. норм ровно до того момента, пока не увидишь <i>такой же</i> у соседа.
 
 лечится скиллами. по сути даешь агенту вкус, и он перестает лепить одно и то же.
 
-что бы я поставил:
+<b>что бы я поставил:</b>
 
-impeccable, ловит типичный нейрослоп и помогает переделать.
-https://github.com/pbakaus/impeccable
+<a href="https://github.com/pbakaus/impeccable">impeccable</a>, ловит типичный нейрослоп и помогает переделать.
 
-taste skill, сам выбирает макет, пишет тексты и потом проверяет сайт в браузере.
-https://github.com/Leonxlnx/taste-skill
+<a href="https://github.com/Leonxlnx/taste-skill">taste skill</a>, сам выбирает макет, пишет тексты и потом проверяет сайт в браузере.
 
-и два помельче. у эмиля ковальски про анимации.
-https://github.com/emilkowalski/skills
-а make interfaces feel better про мелочи типа кнопок и теней.
-https://github.com/jakubkrehel/make-interfaces-feel-better
+и два помельче. <a href="https://github.com/emilkowalski/skills">у эмиля ковальски</a> про анимации. а <a href="https://github.com/jakubkrehel/make-interfaces-feel-better">make interfaces feel better</a> про мелочи типа кнопок и теней.
 
-все бесплатно лежит на гитхабе. impeccable вообще ставится одной командой: npx impeccable install.
+все бесплатно лежит на гитхабе. impeccable вообще ставится одной командой: <code>npx impeccable install</code>
 
-кста, все разом не пихай, начни с одного. а то агент сам охренеет, кого слушать.
+<blockquote>кста, все разом не пихай, начни с одного. а то агент сам охренеет, <tg-spoiler>кого слушать.</tg-spoiler></blockquote>

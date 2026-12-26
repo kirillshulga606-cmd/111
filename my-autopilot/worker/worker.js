@@ -42,9 +42,9 @@ async function notify(env, text, silent) {
 const TG_CHAT = "@molodoy_uspeh_AI";
 async function tgSend(env, origin, item) {
   const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token); if (!token) return { ok: false, description: "no bot" };
-  const call = async (m, body) => (await fetch(`https://api.telegram.org/bot${token}/${m}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, ...body }) })).json();
+  const call = async (m, body) => (await fetch(`https://api.telegram.org/bot${token}/${m}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, parse_mode: "HTML", ...body }) })).json(); // разметка: b, i, u, a, tg-spoiler, blockquote, code
   const photo = `${origin}/m/${item.id}/99.jpg`;
-  if (item.tg_text.length <= 1024) return call("sendPhoto", { photo, caption: item.tg_text });
+  if (item.tg_text.replace(/<[^>]+>/g, "").length <= 1024) return call("sendPhoto", { photo, caption: item.tg_text });
   const r = await call("sendPhoto", { photo }); return r.ok ? call("sendMessage", { text: item.tg_text }) : r;
 }
 async function publish(env, origin, key, item) {
