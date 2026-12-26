@@ -1,0 +1,27 @@
+// node test.mjs : проверка с поддельными KV, Zernio и Telegram
+import fs from "node:fs";
+import crypto from "node:crypto";
+const src = fs.readFileSync(new URL("./worker.js", import.meta.url), "utf8").replace(/const AP_KEY_SHA = "[^"]*"/, `const AP_KEY_SHA = "${crypto.createHash("sha256").update("s").digest("hex")}"`);
+const w = (await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"))).default;
+const store = new Map(), DB = { async get(k) { return store.get(k) ?? null; }, async put(k, v) { store.set(k, v); }, async list({ prefix }) { return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } };
+const calls = []; let mode = "ok";
+globalThis.fetch = async (u, o = {}) => { calls.push([String(u), o.body]);
+  if (String(u).endsWith("/accounts")) return new Response(JSON.stringify({ accounts: [{ platform: "tiktok", username: "my.all.about.ai", _id: "a1" }] }));
+  if (String(u).includes("zernio")) return mode === "ok" ? new Response(JSON.stringify({ post: { _id: "p1", platforms: [{ status: "published", platformPostUrl: "https://t/1" }] } })) : new Response(JSON.stringify({ error: "bad" }), { status: 400 });
+  return new Response(JSON.stringify({ ok: true })); };
+store.set("ap:bot", JSON.stringify({ token: "b", chat: 1 }));
+const req = async (path, init = {}) => w.fetch(new Request("https://my.example" + path, { ...init, headers: { "x-ap-key": "s", ...(init.headers || {}) } }), { DB });
+let ok = 0, fail = 0; const t = (c, m) => (c ? ok++ : (fail++, console.log("FAIL", m)));
+t((await w.fetch(new Request("https://my.example/api/state"), { DB })).status === 403, "auth");
+const fd = new FormData(); fd.set("key", "zk"); t((await w.fetch(new Request("https://my.example/setup", { method: "POST", body: fd }), { DB })).status === 200, "setup");
+t((await (await req("/api/img?id=x&n=01", { method: "PUT", body: new Uint8Array([1]) })).json()).ok, "img");
+t((await req("/m/x/01.jpg")).status === 200, "serve");
+const past = new Date(Date.now() - 60000).toISOString(), past2 = new Date(Date.now() - 120000).toISOString();
+await req("/api/queue", { method: "POST", body: JSON.stringify({ id: "x", slot: past, n: 6 }) });
+await req("/api/run-now", { method: "POST" });
+let st = await (await req("/api/state")).json(); t(st.items[0].status === "published", "published");
+const n = calls.filter((c) => c[0].endsWith("/posts")).length; await req("/api/run-now", { method: "POST" });
+t(calls.filter((c) => c[0].endsWith("/posts")).length === n, "no double post");
+mode = "bad"; await req("/api/queue", { method: "POST", body: JSON.stringify({ id: "y", slot: past2, n: 6 }) }); await req("/api/run-now", { method: "POST" });
+st = await (await req("/api/state")).json(); t(st.items.find((i) => i.id === "y").status === "failed", "failed"); t(calls.some((c) => c[0].includes("sendMessage")), "alert");
+console.log(`ok ${ok}, fail ${fail}`); process.exit(fail ? 1 : 0);
