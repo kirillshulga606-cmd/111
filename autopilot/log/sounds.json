@@ -445,9 +445,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T20:00:00+00:00",
+  "used_in": [
+   "2026-12-26-2200-pered-pokupkoy"
+  ],
+  "round": 1
  },
  {
   "id": "6757275809485948929",
