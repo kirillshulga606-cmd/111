@@ -356,9 +356,11 @@
   "dur": 148,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T13:30:00+00:00",
+  "used_in": [
+   "2026-12-26-1530-proverit-ideyu"
+  ],
+  "round": 1
  },
  {
   "id": "7718670579696551988",
