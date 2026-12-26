@@ -76,6 +76,7 @@
 
 ## Ежедневный анализ 04:00 (Кишинёв), отдельная задача
 Один раз в сутки. Разбираем ТОЛЬКО карусели автопилота (№024 и дальше), сравниваем их со всем аккаунтом. Конкурентов и ручные посты не разбираем (Босс 22.12).
+**Босс 26.12:** решения по анализу принимай сам, его «да» не спрашивай и сам выбирай, как тестировать. Заходит плохо: вернись к прежнему или пробуй новое. Заходит хорошо: продолжай так и параллельно пробуй что-то новое. Стиль, дизайн, нишу и концепцию не менять.
 1. `python3 engine/brain.py sync`.
 2. Цифры из Windsor.ai (только чтение; `execute_action` и `upload_files` не вызывать). `get_data`, connector `tiktok_organic`, `date_preset` `last_30dT`:
    а) fields: video_id, video_create_datetime, video_duration, video_views_count, video_reach, video_likes, video_comments, video_shares, video_favorites, video_average_time_watched, video_total_time_watched, video_full_watched_rate, video_new_followers, video_profile_views;
