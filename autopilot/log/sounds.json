@@ -421,9 +421,11 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": null,
-  "used_in": [],
-  "round": 0
+  "last_used": "2026-12-26T23:00:00+00:00",
+  "used_in": [
+   "2026-12-27-0100-navyk-kormil"
+  ],
+  "round": 1
  },
  {
   "id": "6852335150185842689",
