@@ -1,0 +1,72 @@
+{
+ "issue": "№ 003 · САЙТЫ",
+ "heroes": [],
+ "slides": [
+  {
+   "photo": "cover.jpg",
+   "pos": "50% 0%",
+   "head": "ТВОЙ САЙТ<br>ПАЛИТ, ЧТО ЕГО<br>СДЕЛАЛА <span class=\"hl\">нейронка?</span>",
+   "head_size": 76,
+   "paras": [
+    "Как делать так, чтобы не палил. Бесплатно."
+   ],
+   "hook": "Смотри разницу…"
+  },
+  {
+   "photo": "before.jpg",
+   "pos": "50% 0%",
+   "head": "ТАК ДЕЛАЕТ<br><span class=\"hl\">обычно</span>",
+   "head_size": 76,
+   "paras": [
+    "Бежевый фон, две кнопки,",
+    "одинаковые карточки."
+   ],
+   "hook": "А теперь с навыком…"
+  },
+  {
+   "photo": "after.jpg",
+   "pos": "50% 0%",
+   "head": "А ВОТ ТАК<br><span class=\"hl\">с навыком</span>",
+   "head_size": 76,
+   "paras": [
+    "Та же нейронка и то же задание."
+   ],
+   "hook": "И это не всё…"
+  },
+  {
+   "photo": "two.jpg",
+   "pos": "50% 0%",
+   "head": "НЕ ПОХОЖЕ<br>НА <span class=\"hl\">шаблон</span>",
+   "head_size": 76,
+   "paras": [
+    "Вечер пинг-понга и драм-машина.",
+    "У каждого сайта свой характер."
+   ],
+   "hook": "А что делать тебе?"
+  },
+  {
+   "photo": "get.jpg",
+   "pos": "50% 0%",
+   "head": "ДАЁШЬ <span class=\"hl\">задание</span><br>И КАРТИНКИ",
+   "head_size": 76,
+   "paras": [
+    "Нейронка сама выбирает макет",
+    "и проверяет результат в браузере."
+   ],
+   "hook": "Где это взять?"
+  }
+ ],
+ "final": {
+  "head": "ХОЧЕШЬ ТАК<br><span class=\"hl\">же?</span>",
+  "text": "Названия навыков и команды установки лежат в моём Telegram-канале. Всё бесплатно, заходи и забирай."
+ },
+ "tg_links": [
+  "github.com/pbakaus/impeccable",
+  "github.com/Leonxlnx/taste-skill",
+  "github.com/emilkowalski/skills",
+  "github.com/jakubkrehel/make-interfaces-feel-better"
+ ],
+ "title": "Чтобы сайт не палил нейронку",
+ "caption": "Твой сайт палит, что его сделала нейронка? Вот как это убрать. Всё в моём Telegram, ссылка в шапке профиля.\n#нейросети #ии #вайбкодинг #дизайн #claude",
+ "id": "2026-12-26-1600-sajty"
+}

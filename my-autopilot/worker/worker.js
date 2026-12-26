@@ -1,6 +1,6 @@
 // Автопилот MY (@my.all.about.ai): отдельный Cloudflare Worker. Первый канал не трогает:
 // свои ключи в KV с префиксом "my:"; из ключей первого канала только ЧИТАЕТ ap:bot (чат Босса для сообщений о сбое).
-// Привязка: DB = KV course_bot_db. Расписание дёргают задачи Claude через POST /api/run-now.
+// Привязка: DB = KV course_bot_db. Расписание: будильник Ticker (ставится при /api/queue), вручную POST /api/run-now.
 const TT_USER = "my.all.about.ai", ZER = "https://zernio.com/api/v1", DAY = 86400;
 const AP_KEY_SHA = "aefed2264404756549953af3078dca0f36abf05836a0e77760cc7a15696e6a84"; // сам ключ: /mnt/project-files/my/autopilot/api-key.txt
 const json = (o, status = 200) => new Response(JSON.stringify(o, null, 1), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -39,6 +39,14 @@ async function notify(env, text, silent) {
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), disable_notification: !!silent }) });
   return r.json();
 }
+const TG_CHAT = "@molodoy_uspeh_AI";
+async function tgSend(env, origin, item) {
+  const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token); if (!token) return { ok: false, description: "no bot" };
+  const call = async (m, body) => (await fetch(`https://api.telegram.org/bot${token}/${m}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, ...body }) })).json();
+  const photo = `${origin}/m/${item.id}/99.jpg`;
+  if (item.tg_text.length <= 1024) return call("sendPhoto", { photo, caption: item.tg_text });
+  const r = await call("sendPhoto", { photo }); return r.ok ? call("sendMessage", { text: item.tg_text }) : r;
+}
 async function publish(env, origin, key, item) {
   item.tt = await zerPost(env, origin, item).catch((e) => ({ status: "failed", error: String(e) }));
   item.status = live(item.tt) ? "published" : "failed";
@@ -50,6 +58,38 @@ async function queue(env) {
   do { const l = await env.DB.list({ prefix: "my:q:", cursor }); names.push(...l.keys.map((k) => k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor);
   const out = []; for (const k of names.sort()) { const v = JSON.parse((await env.DB.get(k)) || "null"); if (v) out.push([k, v]); }
   return out;
+}
+// Пост в Telegram за 5 минут до слота, карусель в слот. Дёргает cron Cloudflare каждые 5 минут (и /api/run-now).
+const ORIGIN = "https://my-autopilot.vesch-ua.workers.dev";
+async function tick(env, origin) {
+  for (const [key, it] of await queue(env)) {
+    const left = Date.parse(it.slot) - Date.now();
+    if (it.status !== "queued" || left > 5.5 * 60e3) continue;
+    const save = () => env.DB.put(key, JSON.stringify(it), { expirationTtl: 60 * DAY });
+    if (left < -3 * 3600e3) { it.status = "skipped_late"; await save(); continue; }
+    if (it.tg_text && !it.tg_sent) {
+      const r = await tgSend(env, origin, it).catch((e) => ({ ok: false, description: String(e) }));
+      if (r.ok) { it.tg_sent = new Date().toISOString(); await save(); }
+      else { if (!it.tg_alerted) { it.tg_alerted = true; await save(); await notify(env, `⚠️ MY: пост «${it.title || it.id}» не вышел в Telegram: ${r.description || "ошибка"}`); } continue; } // TikTok зовёт в Telegram: без поста там не публикуем
+    }
+    if (left <= 0) await publish(env, origin, key, it);
+  }
+}
+// Будильник (Durable Object): cron на бесплатном аккаунте занят. Хранит моменты slot-5м, slot, slot+3м.
+export class Ticker {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(req) {
+    const slot = Number(new URL(req.url).searchParams.get("slot"));
+    for (const at of [slot - 5 * 60e3, slot, slot + 3 * 60e3]) { const t = Math.max(at, Date.now() + 90e3); await this.state.storage.put("t:" + t, t); }
+    await this.plan(); return new Response("ok");
+  }
+  async plan() { const next = [...(await this.state.storage.list({ prefix: "t:" })).values()].sort((a, b) => a - b)[0]; if (next) await this.state.storage.setAlarm(next); }
+  async alarm() {
+    const due = [...(await this.state.storage.list({ prefix: "t:" }))].filter(([, t]) => t <= Date.now() + 1000);
+    await tick(this.env, ORIGIN);
+    for (const [k] of due) await this.state.storage.delete(k);
+    await this.plan();
+  }
 }
 export default {
   async fetch(req, env) {
@@ -68,15 +108,13 @@ export default {
       const it = await req.json(); if (!it.id || !it.slot || !it.n) return json({ error: "need id, slot, n" }, 400);
       const key = `my:q:${new Date(it.slot).toISOString()}`, old = JSON.parse((await env.DB.get(key)) || "null");
       if (old && old.status !== "queued") return json({ error: "slot already used", old }, 409);
-      await env.DB.put(key, JSON.stringify({ ...it, slot: new Date(it.slot).toISOString(), status: "queued" }), { expirationTtl: 60 * DAY }); return json({ ok: true });
+      await env.DB.put(key, JSON.stringify({ ...it, slot: new Date(it.slot).toISOString(), status: "queued" }), { expirationTtl: 60 * DAY });
+      if (env.TICK) await env.TICK.get(env.TICK.idFromName("my")).fetch("https://t/?slot=" + Date.parse(it.slot));
+      return json({ ok: true, alarm: !!env.TICK });
     }
     if (p === "/api/state") return json({ now: new Date().toISOString(), autopost: !!(await zerCfg(env)), items: (await queue(env)).map((x) => x[1]) });
     if (p === "/api/run-now" && req.method === "POST") {
-      for (const [key, it] of await queue(env)) {
-        if (it.status !== "queued" || Date.parse(it.slot) > Date.now()) continue;
-        if (Date.now() - Date.parse(it.slot) > 3 * 3600e3) { it.status = "skipped_late"; await env.DB.put(key, JSON.stringify(it), { expirationTtl: 60 * DAY }); continue; }
-        await publish(env, url.origin, key, it);
-      }
+      await tick(env, url.origin);
       return json({ ok: true });
     }
     if (p === "/api/post-now" && req.method === "POST") {
@@ -84,6 +122,14 @@ export default {
       const [key, it] = hit; if (!it.tt) return json({ error: "not sent yet", status: it.status }, 409);
       it.tt = await zerPost(env, url.origin, it); if (live(it.tt)) it.status = "published"; await env.DB.put(key, JSON.stringify(it), { expirationTtl: 60 * DAY });
       return json({ ok: live(it.tt), tt: it.tt });
+    }
+    // пост в Telegram (за 5 минут до слота); второй раз не отправляется
+    if (p === "/api/tg-post" && req.method === "POST") {
+      const hit = (await queue(env)).find(([, v]) => v.id === url.searchParams.get("id")); if (!hit) return json({ error: "no item" }, 404);
+      const [key, it] = hit; if (it.tg_sent) return json({ ok: true, already: true });
+      if (!it.tg_text) return json({ error: "no tg_text" }, 400);
+      const r = await tgSend(env, url.origin, it); if (r.ok) { it.tg_sent = new Date().toISOString(); await env.DB.put(key, JSON.stringify(it), { expirationTtl: 60 * DAY }); }
+      return json({ ok: !!r.ok, error: r.description });
     }
     if (p === "/api/stats") {
       const c = await zerCfg(env); if (!c) return json({ error: "no account" }, 502);

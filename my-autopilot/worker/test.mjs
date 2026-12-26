@@ -2,7 +2,8 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 const src = fs.readFileSync(new URL("./worker.js", import.meta.url), "utf8").replace(/const AP_KEY_SHA = "[^"]*"/, `const AP_KEY_SHA = "${crypto.createHash("sha256").update("s").digest("hex")}"`);
-const w = (await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"))).default;
+const mod = (await import("data:text/javascript;base64," + Buffer.from(src).toString("base64")));
+const w = mod.default;
 const store = new Map(), DB = { async get(k) { return store.get(k) ?? null; }, async put(k, v) { store.set(k, v); }, async list({ prefix }) { return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } };
 const calls = []; let mode = "ok";
 globalThis.fetch = async (u, o = {}) => { calls.push([String(u), o.body]);
@@ -26,4 +27,17 @@ mode = "bad"; await req("/api/queue", { method: "POST", body: JSON.stringify({ i
 st = await (await req("/api/state")).json(); t(st.items.find((i) => i.id === "y").status === "failed", "failed"); t(calls.some((c) => c[0].includes("sendMessage")), "alert");
 mode = "ok"; await req("/api/queue", { method: "POST", body: JSON.stringify({ id: "z", slot: new Date(Date.now() - 180000).toISOString(), n: 6, music: { id: "123" } }) }); await req("/api/run-now", { method: "POST" });
 const z = JSON.parse(calls.filter((c) => c[0].endsWith("/posts")).pop()[1]).tiktokSettings; t(z.draft === false && z.musicSoundInfo.musicSoundId === "123", "sound");
+await req("/api/queue", { method: "POST", body: JSON.stringify({ id: "tg", slot: new Date(Date.now() - 200000).toISOString(), n: 6, tg_text: "hi" }) });
+await req("/api/run-now", { method: "POST" });
+st = await (await req("/api/state")).json(); const tg = st.items.find((i) => i.id === "tg"); t(tg.tg_sent && tg.status === "published", "tg then tiktok");
+t((await (await req("/api/tg-post?id=tg", { method: "POST" })).json()).already, "tg once");
+const mem = new Map(); let alarm = 0; const state = { storage: { async put(k, v) { mem.set(k, v); }, async delete(k) { mem.delete(k); }, async list() { return new Map(mem); }, async setAlarm(t) { alarm = t; } } };
+const tick = new mod.Ticker(state, { DB }), TICK = { idFromName: () => 1, get: () => ({ fetch: (u) => tick.fetch(new Request(u)) }) };
+const soonSlot = Date.now() + 8 * 60e3;
+await w.fetch(new Request("https://my.example/api/queue", { method: "POST", headers: { "x-ap-key": "s" }, body: JSON.stringify({ id: "soon", slot: new Date(soonSlot).toISOString(), n: 6, tg_text: "hi" }) }), { DB, TICK });
+t(Math.abs(alarm - (soonSlot - 5 * 60e3)) < 2000, "alarm 5 min before");
+const real = Date.now; Date.now = () => soonSlot - 5 * 60e3; await tick.alarm();
+st = await (await req("/api/state")).json(); let soon = st.items.find((i) => i.id === "soon"); t(soon.tg_sent && soon.status === "queued" && alarm === soonSlot, "tg first, tiktok waits");
+Date.now = () => soonSlot; await tick.alarm(); Date.now = real;
+st = await (await req("/api/state")).json(); t(st.items.find((i) => i.id === "soon").status === "published", "tiktok at slot");
 console.log(`ok ${ok}, fail ${fail}`); process.exit(fail ? 1 : 0);

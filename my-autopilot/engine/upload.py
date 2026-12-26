@@ -1,4 +1,5 @@
 """Поставить готовую карусель MY в очередь на слот по Кишинёву.
+Если рядом со spec.json есть telegram.txt и telegram.png, они уходят постом в Telegram (/api/tg-post).
 usage: python3 upload.py SPEC.json OUT_DIR "2026-12-27 13:00"   (AP_URL меняет адрес воркера)
 Отказывает, если: есть замечания рендера, ссылок нет в Telegram, картинка или сайт уже были."""
 import hashlib, json, os, random, subprocess, sys, urllib.request
@@ -35,11 +36,20 @@ def main(spec_path, out, slot_local):
     if not json.load(open(os.path.join(out, "report.json")))["ok"]:
         sys.exit("рендер не прошёл проверку")
     links = spec.get("tg_links") or []
-    bad = tg_check.missing(links)
+    base = os.path.dirname(os.path.abspath(spec_path))
+    post, pic = os.path.join(base, "telegram.txt"), os.path.join(base, "telegram.png")
+    text = open(post, encoding="utf-8").read().strip() if os.path.exists(post) else ""
+    if text:  # ссылки появятся в канале этим же постом, за 5 минут до карусели
+        if not os.path.exists(pic):
+            sys.exit("есть telegram.txt, но нет telegram.png")
+        if "\u2014" in text or len(text) > 4096 or any(ord(c) > 0x2600 for c in text):
+            sys.exit("в посте длинное тире, эмодзи или он слишком длинный")
+        bad = [l for l in links if l.lower().split("//")[-1] not in text.lower()]
+    else:
+        bad = tg_check.missing(links)
     if not links or bad:
         sys.exit("не отправляю, нет в Telegram: " + ", ".join(bad or ["tg_links пуст"]))
     used = json.load(open(USED)) if os.path.exists(USED) else {"ids": [], "images": []}
-    base = os.path.dirname(os.path.abspath(spec_path))
     photos = [os.path.join(base, "photos", s["photo"]) for s in spec["slides"] if s.get("photo")]
     hashes = [hashlib.sha256(open(p, "rb").read()).hexdigest() for p in photos]
     cid = spec["id"]
@@ -48,8 +58,14 @@ def main(spec_path, out, slot_local):
     jpgs = sorted(f for f in os.listdir(os.path.join(out, "jpg")) if f.endswith(".jpg"))
     for i, f in enumerate(jpgs, 1):
         call("PUT", f"/api/img?id={cid}&n={i:02d}", open(os.path.join(out, "jpg", f), "rb").read(), "image/jpeg")
+    if text:
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.open(pic).convert("RGB").save(buf, "JPEG", quality=92)
+        call("PUT", f"/api/img?id={cid}&n=99", buf.getvalue(), "image/jpeg")
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Chisinau")).astimezone(ZoneInfo("UTC"))
-    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), "music": pick_sound()}
+    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), "music": pick_sound(), **({"tg_text": text} if text else {})}
     print(call("POST", "/api/queue", json.dumps(item).encode()))
     used["ids"].append(cid)
     used["images"] += hashes
