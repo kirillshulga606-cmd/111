@@ -51,6 +51,12 @@ def tg_html_error(text):
             stack.append(m[2])
     return "не закрыт тег " + stack[-1] if stack else None
 
+def lower_start(text):
+    """Русское слово с маленькой буквы в начале абзаца или предложения (латинские названия и команды не в счёт)."""
+    plain = re.sub(r"<[^>]+>", "", text)
+    m = re.search(r"(?:\A|\n\s*\n|[.!?][»\")]?\s+)[«\"(]?([а-яё][^\n]{0,30})", plain)
+    return m[1] if m else None
+
 def main(spec_path, out, slot_local):
     spec = json.load(open(spec_path, encoding="utf-8"))
     if not json.load(open(os.path.join(out, "report.json")))["ok"]:
@@ -72,6 +78,8 @@ def main(spec_path, out, slot_local):
             sys.exit("читабельность: абзац длиннее 220 знаков или двойная пустая строка: " + (long[0][:60] if long else ""))
         if re.search(r"https?://", re.sub(r"<[^>]+>", "", text)):
             sys.exit("голая ссылка в тексте: спрячь её в слово <a href=\"URL\">слово</a>")
+        if lower_start(text):
+            sys.exit("с маленькой буквы после точки или в начале абзаца: " + lower_start(text))
         if tg_html_error(text):
             sys.exit("разметка поста: " + tg_html_error(text))
         bad = [l for l in links if l.lower().split("//")[-1] not in text.lower()]
