@@ -41,7 +41,7 @@ def tg_html_error(text):
             if "<" in part or ">" in part or re.search(r"&(?!(amp|lt|gt|quot);)", part):
                 return "неэкранированный < > или &"
             continue
-        m = re.fullmatch(r'<(/?)(b|i|u|s|tg-spoiler|code|blockquote|a)( href="https?://[^"<>]+")?>', part)
+        m = re.fullmatch(r'<(/?)(b|a)( href="https?://[^"<>]+")?>', part)
         if not m or (m[2] == "a") != bool(m[3]) and not m[1]:
             return "неверный тег " + part
         if m[1]:
@@ -70,6 +70,8 @@ def main(spec_path, out, slot_local):
         long = [b for b in text.split("\n\n") if len(html.unescape(re.sub(r"<[^>]+>|https?://\S+(?=\s|$)", "", b))) > 220]
         if long or "\n\n\n" in text:
             sys.exit("читабельность: абзац длиннее 220 знаков или двойная пустая строка: " + (long[0][:60] if long else ""))
+        if re.search(r"https?://", re.sub(r"<[^>]+>", "", text)):
+            sys.exit("голая ссылка в тексте: спрячь её в слово <a href=\"URL\">слово</a>")
         if tg_html_error(text):
             sys.exit("разметка поста: " + tg_html_error(text))
         bad = [l for l in links if l.lower().split("//")[-1] not in text.lower()]
