@@ -35,9 +35,13 @@ def pick_sound():
 
 PAUSE = os.path.join(HERE, "..", "log", "tiktok_pause.json")
 
-def tiktok_off(day, time, pause):
-    """Босс 27.12: пока идёт пауза, в TikTok только слот keep, в первый день (там пост уже был) ни одного."""
-    return bool(pause) and pause["from"] <= day <= pause["to"] and (day == pause["from"] or time != pause["keep"])
+def pause_mode(day, time, pause):
+    """Босс 27.12: пока идёт пауза, 2 поста в ТГ в день и 1 карусель в TikTok. "" = обычный слот, "off" = слот не выходит, "tg" = только ТГ."""
+    if not pause or not pause["from"] <= day <= pause["to"]:
+        return ""
+    if time in pause["off"].get(day, pause["off"]["default"]):
+        return "off"
+    return "" if day != pause["from"] and time == pause["tiktok"] else "tg"
 
 def tg_html_error(text):
     """Разметка Telegram: только разрешённые теги, все закрыты; & < > в тексте экранированы."""
@@ -67,6 +71,10 @@ def main(spec_path, out, slot_local):
     spec = json.load(open(spec_path, encoding="utf-8"))
     if not json.load(open(os.path.join(out, "report.json")))["ok"]:
         sys.exit("рендер не прошёл проверку")
+    pause = json.load(open(PAUSE)) if os.path.exists(PAUSE) else None
+    mode = pause_mode(*slot_local.split(" "), pause)
+    if mode == "off":
+        sys.exit("слот выключен по log/tiktok_pause.json, ничего не выходит (это не сбой)")
     links = spec.get("tg_links") or []
     base = os.path.dirname(os.path.abspath(spec_path))
     post, pic = os.path.join(base, "telegram.txt"), os.path.join(base, "telegram.png")
@@ -110,8 +118,7 @@ def main(spec_path, out, slot_local):
         call("PUT", f"/api/img?id={cid}&n=99", buf.getvalue(), "image/jpeg")
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Chisinau")).astimezone(ZoneInfo("UTC"))
     item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), **({"tg_text": text} if text else {})}
-    pause = json.load(open(PAUSE)) if os.path.exists(PAUSE) else None
-    if tiktok_off(*slot_local.split(" "), pause):
+    if mode == "tg":
         # воркер видит готовый tt и только читает тот старый пост: новый в TikTok не создаётся, ТГ выходит как обычно
         item["tt"] = {"id": pause["post_id"], "status": "published"}
         print("TikTok на паузе: этот слот выйдет только в Telegram")
