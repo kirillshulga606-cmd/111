@@ -33,6 +33,12 @@ def pick_sound():
     json.dump(used + [s["id"]], open(SOUNDS_USED, "w"))
     return {"id": s["id"]}
 
+PAUSE = os.path.join(HERE, "..", "log", "tiktok_pause.json")
+
+def tiktok_off(day, time, pause):
+    """Босс 27.12: пока идёт пауза, в TikTok только слот keep, в первый день (там пост уже был) ни одного."""
+    return bool(pause) and pause["from"] <= day <= pause["to"] and (day == pause["from"] or time != pause["keep"])
+
 def tg_html_error(text):
     """Разметка Telegram: только разрешённые теги, все закрыты; & < > в тексте экранированы."""
     stack = []
@@ -103,7 +109,14 @@ def main(spec_path, out, slot_local):
         Image.open(pic).convert("RGB").save(buf, "JPEG", quality=92)
         call("PUT", f"/api/img?id={cid}&n=99", buf.getvalue(), "image/jpeg")
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Chisinau")).astimezone(ZoneInfo("UTC"))
-    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), "music": pick_sound(), **({"tg_text": text} if text else {})}
+    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), **({"tg_text": text} if text else {})}
+    pause = json.load(open(PAUSE)) if os.path.exists(PAUSE) else None
+    if tiktok_off(*slot_local.split(" "), pause):
+        # воркер видит готовый tt и только читает тот старый пост: новый в TikTok не создаётся, ТГ выходит как обычно
+        item["tt"] = {"id": pause["post_id"], "status": "published"}
+        print("TikTok на паузе: этот слот выйдет только в Telegram")
+    else:
+        item["music"] = pick_sound()
     print(call("POST", "/api/queue", json.dumps(item).encode()))
     used["ids"].append(cid)
     used["images"] += hashes
