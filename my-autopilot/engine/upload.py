@@ -71,8 +71,8 @@ def main(spec_path, out, slot_local):
         if "\u2014" in text or len(text) > 4096 or any(ord(c) > 0x2600 for c in text):
             sys.exit("в посте длинное тире, эмодзи или он слишком длинный")
         seen = len(html.unescape(re.sub(r"<[^>]+>", "", text)).encode("utf-16-le")) // 2
-        if seen > 1000:  # длиннее 1024 Telegram не берёт одной подписью к картинке
-            sys.exit(f"пост слишком длинный: {seen} знаков без разметки, нужно не больше 1000")
+        if seen > 700:  # Босс 27.12: длинное не читают
+            sys.exit(f"пост слишком длинный: {seen} знаков без разметки, нужно не больше 700")
         long = [b for b in text.split("\n\n") if len(html.unescape(re.sub(r"<[^>]+>|https?://\S+(?=\s|$)", "", b))) > 220]
         if long or "\n\n\n" in text:
             sys.exit("читабельность: абзац длиннее 220 знаков или двойная пустая строка: " + (long[0][:60] if long else ""))
