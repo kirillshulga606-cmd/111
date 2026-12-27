@@ -8,7 +8,7 @@
   python3 engine/brain.py brief                     что применять в следующей карусели (читают слотовые задачи)
   python3 engine/brain.py check SPEC.json           есть ли у карусели маркетинговая разметка meta
   python3 engine/brain.py note NOTE.json            сохранить разбор карусели в log/db/analysis.jsonl
-  python3 engine/brain.py report FINDINGS.json [--send]   отчёт Боссу; цифры берутся из базы, не из текста
+  python3 engine/brain.py report FINDINGS.json [--send]   отчёт Боссу словами, без цифр (Босс 27.12)
 
 Правила Босса 22.12.2026: разбираем только карусели автопилота, сравниваем со средним и медианой всего
 аккаунта, учитываем возраст поста, историю не перезаписываем, отсутствующие цифры не выдумываем.
@@ -30,7 +30,7 @@ KNOW, NOTES, LATEST = (os.path.join(DB, n) for n in ("knowledge.json", "analysis
 
 HOOKS = ["curiosity_gap", "open_loop", "pattern_interrupt", "emotional", "contrarian", "fomo",
          "specificity", "authority", "relatable", "provocation"]
-STRUCTURES = ["podborka", "story", "advice", "company", "comparison", "other"]
+STRUCTURES = ["checklist", "mistakes", "before_after", "podborka", "story", "advice", "company", "comparison", "other"]
 GOALS = ["save", "share", "comment", "follow"]
 # поле снимка -> поле Windsor.ai
 WIN = {"views": "video_views_count", "reach": "video_reach", "likes": "video_likes", "comments": "video_comments",
@@ -46,6 +46,7 @@ NAMES = {"views": "просмотры", "reach": "охват", "likes": "лай�
          "saves": "сохранения", "new_followers": "новые подписчики", "like_rate": "доля лайков",
          "comment_rate": "доля комментариев", "share_rate": "доля репостов", "save_rate": "доля сохранений",
          "follow_rate": "подписки с просмотров", "avg_watch_s": "время просмотра", "full_rate": "досмотры"}
+VIEWER = re.compile(r"\b(ты|теб[яе]|тобой|тво\w+|\w+[еёи]шь(ся)?)\b", re.I)      # обращение к зрителю на «ты»
 MIN_PEERS = 5      # меньше постов такого же возраста -> сравнение только предварительное
 
 
@@ -319,9 +320,13 @@ def brief():
     for e in know.get("experiments", []):
         if e["status"] == "running":
             done = [i for i, p in posts.items() if (p.get("meta") or {}).get("experiment") == e["id"]]
+            if e.get("until") and datetime.now(TZ).date().isoformat() > e["until"]:
+                print(f"- {e['id']}: срок вышел {e['until']}, в новых каруселях не ставить, итог подведёт анализ 04:00.")
+                continue
             print(f"- {e['id']}: {e['hypothesis']} Меняем только: {e['variable']}. Сделано {len(done)} из {e['target_n']}.")
     recent = sorted((p for p in posts.values() if p.get("meta")), key=lambda p: p.get("sent_at") or "9")[-5:]
     print("\nПОСЛЕДНИЕ ХУКИ (не повторять один и тот же подряд):", ", ".join(p["meta"].get("hook", "?") for p in recent))
+    print("ПОСЛЕДНИЕ ФОРМАТЫ (R19, чередовать):", ", ".join(p["meta"].get("structure", "?") for p in recent))
 
 
 def problems(spec):
@@ -342,20 +347,25 @@ def problems(spec):
         bad.append(f"meta.experiment: null или один из {sorted(exps)}")
     if not (spec.get("final") or {}).get("head") or not (spec.get("final") or {}).get("text"):
         bad.append("final.head и final.text: финал про Telegram, связанный с темой карусели (Босс 22.12)")
+    first = (spec.get("slides") or [{}])[0]
+    head = plain(first.get("head"))
+    if "?" not in head or not VIEWER.search(head):
+        bad.append("обложка: в крупном заголовке нужен вопрос про самого зрителя, на «ты» и со знаком «?» (R17)")
+    if not any(plain(p) for p in first.get("paras") or []):
+        bad.append("обложка: под вопросом нужна строка с пользой для зрителя (R17)")
     return bad + cover.problems(spec)                       # все герои на обложке, имена в заголовках (Босс 23.12)
 
 
 # ── отчёт ────────────────────────────────────────────────────
 def line(x, best):
+    """Тема и чем она выделилась, словами: цифры Босс видит сам (27.12)."""
     base = x["same_age"] or x["account"]
-    cmpd = [(k, c) for k in COUNTS + RATES if (c := (base.get(k) or x["account"].get(k))) and c["vs_median"] is not None and k != "reach"]
-    main = [(k, c) for k, c in cmpd if k in ("views", "new_followers")]
-    rest = sorted([(k, c) for k, c in cmpd if k in RATES and k != "comment_rate" and (c["vs_median"] > 1 if best else c["vs_median"] < 1)],
-                  key=lambda t: t[1]["vs_median"], reverse=best)[:2]
-    if not best:
-        main = [t for t in main if t[1]["vs_median"] < 1] or main[:1]
-    txt = "; ".join(f"{NAMES[k]} {fmt(k, c['value'])} (медиана {fmt(k, c['median'])}, среднее {fmt(k, c['mean'])})" for k, c in main + rest)
-    return f"• {x['issue']}: {txt}" + (f". Посту {x['age_h']:.0f} ч, вывод предварительный" if x["preliminary"] else "")
+    cmpd = [(k, c) for k in COUNTS + RATES if (c := (base.get(k) or x["account"].get(k))) and c["vs_median"] is not None
+            and k not in ("reach", "comment_rate", "comments", "likes")]
+    odd = sorted((t for t in cmpd if (t[1]["vs_median"] > 1) == best and t[1]["vs_median"] != 1),
+                 key=lambda t: t[1]["vs_median"], reverse=best)[:3]
+    why = ("сильнее обычного " if best else "слабее обычного ") + ", ".join(NAMES[k] for k, _ in odd) if odd else ""
+    return f"• «{x['topic']}»" + (f": {why}" if why else "") + (". Пост свежий, вывод предварительный" if x["preliminary"] else "")
 
 
 def report(find, res=None):
@@ -368,11 +378,10 @@ def report(find, res=None):
     good = [x for x in posts if x["score"] >= 1][:2]
     weak = [x for x in reversed(posts) if x["score"] < 1][:2]
     bul = lambda xs, empty: "\n".join(f"• {t}" for t in xs) if xs else empty
-    parts = [title, f"Проанализировано: {res['analysed']} публикаций.",
-             "ЛУЧШИЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, True) for x in good) or "Выше медианы аккаунта пока никто."),
+    parts = [title, "ЛУЧШИЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, True) for x in good) or "Выше медианы аккаунта пока никто."),
              "СЛАБЫЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, False) for x in weak) or "Ниже медианы аккаунта никого.")]
     if res["unposted"]:
-        parts.append("Не выложены: " + ", ".join(u["issue"] for u in res["unposted"][-3:]))
+        parts.append("Не выложены: " + ", ".join(f"«{u['topic']}»" for u in res["unposted"][-3:]))
     parts += ["ЧТО ВЫЯВЛЕНО:\n" + bul(find.get("found", [])[:3], "Новых закономерностей нет."),
               "ЧТО ИЗМЕНЕНО:\n" + bul(find.get("changed", []), "Существенных изменений нет."),
               "ПЛАН ЭКСПЕРИМЕНТОВ:\n" + bul(find.get("plan", []), "Продолжаем текущий.")]
