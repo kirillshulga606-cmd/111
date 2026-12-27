@@ -131,6 +131,13 @@ export default {
       const r = await tgSend(env, url.origin, it); if (r.ok) { it.tg_sent = new Date().toISOString(); await env.DB.put(key, JSON.stringify(it), { expirationTtl: 60 * DAY }); }
       return json({ ok: !!r.ok, error: r.description });
     }
+    // правка подписи уже вышедшего поста бота (Босс 27.12)
+    if (p === "/api/edit" && req.method === "POST") {
+      const { message_id, text } = await req.json(); if (!message_id || !text) return json({ error: "need message_id, text" }, 400);
+      const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token); if (!token) return json({ error: "no bot" }, 502);
+      const r = await (await fetch(`https://api.telegram.org/bot${token}/editMessageCaption`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, message_id, caption: text, parse_mode: "HTML" }) })).json();
+      return json({ ok: !!r.ok, error: r.description });
+    }
     if (p === "/api/stats") {
       const c = await zerCfg(env); if (!c) return json({ error: "no account" }, 502);
       const j = await zer(c.key, `/analytics?accountId=${c.account}&limit=100&page=${Number(url.searchParams.get("page")) || 1}`);

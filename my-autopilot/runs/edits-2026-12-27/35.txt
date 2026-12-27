@@ -1,0 +1,15 @@
+<b>Презентация завтра, а у тебя пустой файл?</b>
+
+Есть бесплатный навык <a href="https://github.com/zarazhangrui/frontend-slides">Frontend Slides</a>. Даёшь тему и текст, он показывает три стиля, тыкаешь в лучший, и он собирает слайды.
+
+<b>Поставить в Claude Code:</b>
+
+/plugin marketplace add zarazhangrui/frontend-slides
+
+/plugin install frontend-slides@frontend-slides
+
+<b>Потом пишешь:</b>
+
+/frontend-slides:frontend-slides Сделай презентацию про Древний Рим на 8 слайдов, мало текста.
+
+На выходе не pptx, а страница в браузере. Нужен файл? Попроси сохранить в PDF. И даты с фактами проверь сам.
