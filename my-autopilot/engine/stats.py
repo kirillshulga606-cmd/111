@@ -112,14 +112,8 @@ def report(f, send):
     if d.get("error"):
         text = f"MY, разбор {day}\nНе получилось: {d['error']}"
     else:
-        rs = json.loads(open(DB, encoding="utf-8").read().splitlines()[-1])["posts"]
-        mine = sorted((r for r in rs if r["ours"]), key=lambda r: -r["m"].get("views", 0))
-        name = lambda r: f"{r['ours']['title']}: {r['m'].get('views', 0):g} просмотров"
-        parts = [f"MY, разбор {day}. Моих каруселей в статистике: {len(mine)}"] + ([tg_summary()] if tg_summary() else [])
-        if mine:
-            parts.append("Лучшие:\n" + "\n".join(name(r) for r in mine[:3]))
-        if len(mine) > 3:
-            parts.append("Слабые:\n" + "\n".join(name(r) for r in mine[-2:]))
+        # Босс 27.12: в отчёте только находки и решения, без цифр
+        parts = [f"MY, разбор {day}"]
         for k, t in (("found", "Что выявлено"), ("changed", "Что изменено"), ("plan", "Что проверяем")):
             if d.get(k):
                 parts.append(t + ":\n" + "\n".join("• " + x for x in d[k]))
