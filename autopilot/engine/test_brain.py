@@ -38,9 +38,18 @@ res = b.analyse()
 assert res["posts"][0]["growth"]["views"] == 50
 assert res["posts"][0]["same_age"]["views"]["n"] == 5 and res["posts"][0]["same_age"]["views"]["median"] == 400, "ровесники берутся из истории"
 t = b.report({"found": ["x"], "changed": [], "plan": []}, res)
-assert "Проанализировано: 1" in t and "Существенных изменений нет" in t and "—" not in t
+assert "медиана" not in t and "Проанализировано" not in t and "«t1»" in t and "Существенных изменений нет" in t and "—" not in t
 assert "не выполнен: сеть" in b.report({"error": "сеть"}, res)
 assert b.problems({"slides": []}), "без разметки нельзя"
+hook = lambda head, paras=("Сохрани: 3 проверки",): [x for x in b.problems({"slides": [{"head": head, "paras": list(paras)}]}) if "R17" in x]
+assert not hook("3 МИЛЛИАРДЕРА: КУДА<br>УХОДЯТ <span class=\"hl\">твои</span> ДЕНЬГИ?") and not hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?")
+assert hook("3 МИЛЛИАРДЕРА О КНИГАХ") and hook("ЧТО ОНИ КУПИЛИ?") and hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?", ()), "вопрос зрителю и польза обязательны"
+import rivals
+now = 1798400000
+post = lambda age, v: {"id": str((now - age * 86400) << 32), "desc": "", "views": v, "cover": None}
+ps = [post(1, 100), post(2, 100), post(3, 120), post(4, 900), post(400, 99999)]
+assert [p["views"] for p in rivals.hits(ps, now=now)] == [900], "старые закреплённые посты не в счёт"
+assert not rivals.hits(ps, seen=[ps[3]["id"]], now=now) and rivals.parse("ratelimit triggered") == []
 import cover as c
 spec = lambda heroes, head, faces=(), inner=(): {"heroes": heroes, "slides": [{"head": head, "faces": [{"name": n} for n in faces]}] + [{"head": h} for h in inner]}
 two, both = ["Безос", "Маск"], ["БЕЗОС НАЧАЛ<br>В ГАРАЖЕ", "КАК <span class=\"hl\">Маска</span> ВЫГНАЛИ"]
