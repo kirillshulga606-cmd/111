@@ -67,6 +67,9 @@ def main(spec_path, out, slot_local):
         seen = len(html.unescape(re.sub(r"<[^>]+>", "", text)).encode("utf-16-le")) // 2
         if seen > 1000:  # длиннее 1024 Telegram не берёт одной подписью к картинке
             sys.exit(f"пост слишком длинный: {seen} знаков без разметки, нужно не больше 1000")
+        long = [b for b in text.split("\n\n") if len(html.unescape(re.sub(r"<[^>]+>|https?://\S+(?=\s|$)", "", b))) > 220]
+        if long or "\n\n\n" in text:
+            sys.exit("читабельность: абзац длиннее 220 знаков или двойная пустая строка: " + (long[0][:60] if long else ""))
         if tg_html_error(text):
             sys.exit("разметка поста: " + tg_html_error(text))
         bad = [l for l in links if l.lower().split("//")[-1] not in text.lower()]
