@@ -1,0 +1,10 @@
+c-zuck.jpg https://fortune.com/img-assets/wp-content/uploads/2026/02/GettyImages-2243527585-e1770654279187.jpg
+c-bezos.jpg https://fortune.com/img-assets/wp-content/uploads/2026/10/GettyImages-2282053641-e1791556482586.jpg
+c-altman.jpg https://fortune.com/img-assets/wp-content/uploads/2026/08/GettyImages-2287521404_8eaa67-e1786549309550.jpg
+02-zuck.jpg https://fortune.com/img-assets/wp-content/uploads/2026/08/GettyImages-2170596473-e1787669755942.jpg
+03-bezos.jpg https://fortune.com/img-assets/wp-content/uploads/2023/12/GettyImages-1177532680-e1702986041848.jpg
+04-altman.jpg https://fortune.com/img-assets/wp-content/uploads/2026/09/Altman-horizontal.jpg
+05-writing.jpg https://images.unsplash.com/photo-1434030216411-0b793f4b4173 (Unsplash)
+Факты: Цукерберг, интервью Bloomberg 2024, "go deep and do one thing really well": fortune.com/2024/07/25/mark-zuckerberg-hiring-philosophy. Безос, 2012, вопрос "example of something they've invented", патент не обязателен (пересказ Fortune): fortune.com/2025/10/27/jeff-bezos-interview-candidates-job-market-applications-resume-entrepreneurship-advice-artifical-intelligence. Альтман, подкаст ReThinking Адама Гранта, январь 2025, "Figuring out what questions to ask will be more important than figuring out the answer": fortune.com/2025/01/18/sam-altman-openai-kid-smarter-than-agentic-ai-ability-skills. Цукерберг и Безос говорили о найме, не о нейросетях: на слайдах так и написано.
+*-pad.jpg: те же кадры, сверху добавлено затемнение под шапку
+05-writing-dark.jpg: тот же кадр, затемнён верх под шапку
