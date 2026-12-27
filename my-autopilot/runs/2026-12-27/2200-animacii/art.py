@@ -45,13 +45,3 @@ lst = []
 for out, body, w, h, s in jobs:
     f = f"/tmp/art-{os.path.basename(out)}.html"; pathlib.Path(f).write_text(BASE % (w, h) + body, encoding="utf-8"); lst.append([out, f, w, h, s])
 subprocess.run(["node", "-e", js % json.dumps(lst)], check=True)
-# картинка к посту
-tg = (box(80, 90, 240, 170, "background:#fff;border-radius:28px;transform:rotate(-7deg)", bars(30, 40, 180)) + box(1000, 70, 220, 150, "background:#141615;border:2px solid #333b37;border-radius:28px;transform:rotate(6deg)", '<svg viewBox="0 0 420 420" width="216" height="146" preserveAspectRatio="none"><path d="M50 360 C90 130 170 62 370 60" fill="none" stroke="#3ddc84" stroke-width="22" stroke-linecap="round"/></svg>')
-    + box(90, 500, 220, 150, "background:#141615;border:2px solid #333b37;border-radius:28px;transform:rotate(5deg)", '<svg viewBox="0 0 420 420" width="216" height="146" preserveAspectRatio="none"><path d="M50 360 L200 340 L215 80 L370 60" fill="none" stroke="#ff5a2c" stroke-width="22" stroke-linecap="round"/></svg>')
-    + "".join(box(930 + i * 26, 500 + i * 6, 260, 86, f"background:#fff;border-radius:44px;opacity:{o};color:#111;text-align:center;font:800 38px/86px Inter", "Купить" if o == 1 else "") for i, o in ((-2, .25), (-1, .5), (0, 1)))
-    + up(1140, 570, -30, .8) + bub(430, 70, "d", "меню", -4, 34) + bub(650, 100, "g", "кнопки", 4, 34) + bub(520, 580, "w", "окна", -3, 34)
-    + '<style>h1{position:absolute;left:0;top:242px;width:1280px;text-align:center;font:800 76px/1.3 \'Inter Display\';text-transform:uppercase;letter-spacing:-.01em;word-spacing:.1em}'
-      '.k{background:#016030;font-style:italic;text-transform:none;padding:0 26px 8px;display:inline-block;line-height:1.14;margin-top:6px}</style>'
-    + '<h1>Анимации<br><span class="k">без рывков</span></h1>')
-f = "/tmp/art-tg007.html"; pathlib.Path(f).write_text(BASE % (1280, 720) + tg, encoding="utf-8")
-subprocess.run(["node", "-e", js % json.dumps([["telegram.png", f, 1280, 720, 2]])], check=True)
