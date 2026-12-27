@@ -1,0 +1,14 @@
+<b>Вайбкодишь сайт, а меню и кнопки дёргаются?</b>
+
+Ставь бесплатный скилл от <a href="https://github.com/emilkowalski/skills">Emil Kowalski</a>. Скилл это дополнение, которое учит нейронку новому. Этот учит делать анимации плавными.
+
+<b>Работает в Claude Code.</b> Открой в нём папку с сайтом и отправь две команды по очереди:
+
+/plugin marketplace add emilkowalski/skills
+/plugin install emil@emilkowalski
+
+<b>Потом пишешь:</b>
+
+/emil:improve-animations review
+
+Он проверит анимации и покажет, что пофиксить. Дальше просто скажи: исправь.
