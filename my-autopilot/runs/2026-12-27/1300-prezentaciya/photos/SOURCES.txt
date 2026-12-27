@@ -1,0 +1,4 @@
+Все слайды: свои, собраны 27.12.2026 по навыку github.com/zarazhangrui/frontend-slides (MIT; стили block-frame, broadside, vellum и свой тёмный). «Обычный слайд» тоже свой, для сравнения.
+Голова императора Адриана, автопортрет Ван Гога, «Спальня», «Сад поэта»: Art Institute of Chicago, public domain (artic.edu, image_id 4ba54d83, 47c5bcb8, 6644829f, fa5aaa98).
+Сатурн: NASA/JPL, Cassini, PIA06193. Шрифты: Rubik, Cormorant, Inter (OFL).
+Факты о навыке: README и SKILL.md репозитория, проверено 27.12.2026.
