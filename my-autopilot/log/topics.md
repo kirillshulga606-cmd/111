@@ -5,3 +5,4 @@
 - 26.12 16:00 №003 «Чтобы сайт не палил нейронку» (impeccable, taste-skill, emilkowalski/skills, make-interfaces-feel-better): TG t.me/molodoy_uspeh_AI/34, TikTok https://www.tiktok.com/@my.all.about.ai/photo/7723612340595232006
 - 26.12 22:00 №004 «Видео без монтажки, кодом» (github.com/heygen-com/hyperframes, модель polyhaven.com/a/boombox): НЕ ВЫШЛА ни в TikTok, ни в Telegram (пост 1029 знаков, лимит подписи 1024). Босс 26.12: уже не выкладывать. Ссылки hyperframes в канале нет. Следующий номер 005
 - 27.12 13:00 №005 «Презентация за вечер» (github.com/zarazhangrui/frontend-slides): стоит в очереди, пост в 12:55, 5 слайдов (эксперимент 1). Ссылку TikTok взять из /api/state. Использованы Ван Гог, Адриан, Сатурн PIA06193: эти картинки больше не брать
+- 27.12 16:00 №006 «Что пишут живые люди» (github.com/mvanhorn/last30days-skill): пост в 15:55, 5 слайдов, картинка-сцена.
