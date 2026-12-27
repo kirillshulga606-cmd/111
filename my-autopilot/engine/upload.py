@@ -39,6 +39,8 @@ def pause_mode(day, time, pause):
     """Босс 27.12: пока идёт пауза, 2 поста в ТГ в день и 1 карусель в TikTok. "" = обычный слот, "off" = слот не выходит, "tg" = только ТГ."""
     if not pause or not pause["from"] <= day <= pause["to"]:
         return ""
+    if time in pause.get("tt_only", {}).get(day, []):
+        return ""  # разовая просьба Босса: только TikTok (telegram.txt не класть)
     if time in pause["off"].get(day, pause["off"]["default"]):
         return "off"
     return "" if day != pause["from"] and time == pause["tiktok"] else "tg"
