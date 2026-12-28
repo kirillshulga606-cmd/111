@@ -136,8 +136,8 @@ def used_text(e):
 def registry(skip_id=None):
     """[(запись, признаки)]. skip_id: выпуск, который сейчас собираем (повторный запуск не повтор)."""
     idx = [e for e in read_index() if any(u["id"] != skip_id for u in e["used"])]
-    if not idx:
-        print(f"НЕ ПРОВЕРЕНО: реестр {REG} пуст или не найден.")
+    if not idx and not os.path.isdir("/mnt/project-files/my"):   # пустой реестр MY это норма, а вот без общей папки не проверить
+        print(f"НЕ ПРОВЕРЕНО: папка проекта не найдена, реестр {REG} недоступен.")
         sys.exit(2)
     with ThreadPoolExecutor() as ex:
         return list(ex.map(lambda e: (e, registry_features(e["file"])), idx))
