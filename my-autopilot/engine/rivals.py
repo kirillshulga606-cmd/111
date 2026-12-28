@@ -39,6 +39,12 @@ def hits(posts, seen=(), now=None):
                   key=lambda p: -p["x"])
 
 
+def best(posts):
+    """Первый разбор аккаунта: самое залетевшее из всего видимого, в том числе старое."""
+    md = median(p["views"] for p in posts) if posts else 0
+    return [{**p, "x": round(p["views"] / md, 1) if md else 0} for p in sorted(posts, key=lambda p: -p["views"])[:3]]
+
+
 def main(a):
     n = next((int(x) for x in a if x.isdigit()), 6)
     accounts = json.load(open(LIST, encoding="utf-8"))
@@ -57,8 +63,8 @@ def main(a):
             print(f"\n@{acc['name']}: постов не видно")
             continue
         ok += 1
-        found = hits(posts, acc.get("seen", []))
-        print(f"\n@{acc['name']} ({acc['why']}): новых сильных постов {len(found)}")
+        found = hits(posts, acc.get("seen", [])) if acc.get("checked") else best(posts)
+        print(f"\n@{acc['name']} ({acc['why']}): {"новых сильных" if acc.get("checked") else "лучшие за всё видимое время"} {len(found)}")
         for p in found[:3]:
             day = datetime.fromtimestamp(int(p["id"]) >> 32, timezone.utc).strftime("%d.%m")
             path = os.path.join(OUT, f"{acc['name']}-{p['id']}.jpg")
