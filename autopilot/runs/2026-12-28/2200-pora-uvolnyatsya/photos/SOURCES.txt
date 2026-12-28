@@ -1,0 +1,10 @@
+c-bezos.jpg https://fortune.com/img-assets/wp-content/uploads/2025/10/GettyImages-2188276591-e1760445304212.jpg
+c-musk.jpg https://fortune.com/img-assets/wp-content/uploads/2026/08/GettyImages-1499013132-e1787775357823.jpg
+c-gates.jpg https://fortune.com/img-assets/wp-content/uploads/2026/01/GettyImages-2214315224.jpg
+02-bezos.jpg https://fortune.com/img-assets/wp-content/uploads/2026/07/GettyImages-151371151-e1785517250908.jpg
+03-musk.jpg https://fortune.com/img-assets/wp-content/uploads/2026/04/GettyImages-872508684-e1776079525712.jpg
+04-gates.jpg https://fortune.com/img-assets/wp-content/uploads/2026/01/GettyImages-2253157346-e1768425803283.jpg
+05-laptop.jpg https://fortune.com/img-assets/wp-content/uploads/2025/09/GettyImages-2178940795-e1757428957288.jpg
+*-pad.jpg: те же кадры, сверху добавлено затемнение под шапку
+Факты: Безос, 80 лет и 48 часов на раздумья: awealthofcommonsense.com/2016/10/the-jeff-bezos-regret-minimization-framework, inc.com/tom-popomaronis/jeff-bezos-has-a-simple-technique-to-avoid-regret-and-its-super-effective.html. Маск, Стэнфорд через 2 дня (1995): fortune.com/2022/02/15/why-elon-musk-dropped-out-of-stanford; отсрочка и «вернусь через 6 месяцев»: biography.com/news/elon-musk-facts. Гейтс, договор с MITS 22.07.1975: computinghistory.org.uk/det/5946; отпуск в Гарварде с ноября 1975: harvardmagazine.com/2013/10/bill-gates-at-harvard, en.wikipedia.org/wiki/Altair_BASIC.
+Вопросы «Спроси себя» и вывод наши, не цитаты героев.
