@@ -388,6 +388,10 @@ def variety(spec, others):
                 and GROUP.search(plain(((o.get("slides") or [{}])[0]).get("head")))]
         if same:
             bad.append(f"обложка: «N миллиардеров…» не чаще раза в день, сегодня уже {same[0]}. Другой заход заголовка (R21)")
+    if theme and day:
+        twin = [o["id"] for o in older if build_day(o.get("id"))[0] == day and norm((o.get("meta") or {}).get("theme")) == theme]
+        if twin:
+            bad.append(f"meta.theme: тема «{m['theme']}» сегодня уже есть ({twin[0]}), за день темы разные")
     if slot == NEW_SLOT:
         if not m.get("new_topic"):
             bad.append("слот 15:30: нужна новая для канала тема, meta.new_topic = true (R22)")
