@@ -149,7 +149,7 @@ def find(path, reg):
     variants = [features(im), features(im, flip=True)]
     with ThreadPoolExecutor() as ex:
         scores = list(ex.map(lambda r: max(inliers(v, r[1]) for v in variants), reg))
-    n = max(scores)
+    n = max(scores, default=0)
     return n, (reg[scores.index(n)][0] if n >= MIN_INLIERS else None)
 
 
