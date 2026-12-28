@@ -77,6 +77,8 @@ def main(spec_path, out, slot_local):
     mode = pause_mode(*slot_local.split(" "), pause)
     if mode == "off":
         sys.exit("слот выключен по log/tiktok_pause.json, ничего не выходит (это не сбой)")
+    if not all((spec.get("tags") or {}).get(k) for k in ("hook", "format", "media")):
+        sys.exit('в spec.json нет меток: "tags": {"hook": ..., "format": ..., "media": ...} (см. PLAYBOOK)')
     links = spec.get("tg_links") or []
     base = os.path.dirname(os.path.abspath(spec_path))
     post, pic = os.path.join(base, "telegram.txt"), os.path.join(base, "telegram.png")

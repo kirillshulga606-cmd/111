@@ -32,7 +32,8 @@ def ours():
     out = {}
     for f in glob.glob(os.path.join(ROOT, "runs", "*", "*", "spec.json")):
         d = json.load(open(f, encoding="utf-8"))
-        out[norm(d.get("caption"))] = {"run": os.path.relpath(os.path.dirname(f), ROOT), "title": d.get("title"), "head": d["slides"][0].get("head")}
+        out[norm(d.get("caption"))] = {"run": os.path.relpath(os.path.dirname(f), ROOT), "title": d.get("title"), "head": d["slides"][0].get("head"),
+                                   "tags": {**d.get("tags", {}), "slot": os.path.basename(os.path.dirname(f))[:4], "slides": len(d["slides"])}}
     return out
 
 def rows(posts, now):
@@ -60,7 +61,23 @@ def summary(rs):
     for r in sorted((r for r in rs if r["ours"]), key=lambda r: -r["m"].get("views", 0)):
         rel = f"x{r['m'].get('views', 0) / med['views']:.2f} к медиане" if med.get("views") else ""
         lines.append(f"{r['ours']['run']} | {r['age_h']} ч | {rel} | " + " ".join(f"{k}={v:.3g}" for k, v in r["m"].items()) + ("" if (r["age_h"] or 0) >= 48 else " | предварительно"))
+    lines += by_tags(ripe)
     return "\n".join(lines)
+
+def by_tags(rs):
+    """Что реально тянет: медианы по меткам каруселей (только посты старше 48 ч)."""
+    out = []
+    for tag in ("hook", "format", "media", "slot", "slides"):
+        groups = {}
+        for r in rs:
+            v = (r.get("ours") or {}).get("tags", {}).get(tag)
+            if v is not None:
+                groups.setdefault(v, []).append(r["m"])
+        if len(groups) > 1:
+            out.append(f"по метке {tag}: " + "; ".join(
+                f"{v} (постов {len(g)}): " + ", ".join(f"{k} {statistics.median([m.get(k, 0) for m in g]):.3g}" for k in ("views", "saves", "shares", "completionRate"))
+                for v, g in sorted(groups.items(), key=lambda x: str(x[0]))))
+    return out
 
 TG = os.path.join(ROOT, "log", "db", "tg.jsonl")
 
