@@ -4,7 +4,8 @@
 Работает без компьютера Босса и бесплатно.
 
 ```
-за 45 минут до слота  облачная задача Claude  → одна карусель → воркер (очередь + JPG)
+07:40                 облачная задача Claude  → все карусели дня → воркер (очередь + JPG)
+за 45 минут до слота  короткая проверка: карусель стоит? нет = собрать одну
 в момент слота        POST /api/run-now       → воркер → Zernio → пост в TikTok (фото, описание, звук Босса)
 04:00                 облачная задача Claude  → анализ цифр → отчёт в Telegram
 ```
@@ -15,6 +16,7 @@
 | `engine/gen6.py` | JSON-спека → 5-9 HTML-слайдов (последний = Telegram-финал под тему) |
 | `engine/render.py` | рендер, автоподгонка под безопасную зону TikTok, JPG 1080×1920, контакт-лист |
 | `engine/brain.py` | база каруселей, история цифр, сравнение с аккаунтом, правила и отчёт (`test_brain.py` = проверка) |
+| `engine/day.py` | какие слоты дня уже стоят в очереди |
 | `engine/upload.py` | отправить карусель в очередь воркера на слот |
 | `worker/worker.js` | Cloudflare-воркер: хранение картинок, расписание, TikTok API, Telegram, статистика |
 | `log/` | история тем, выводы тестов |
@@ -38,7 +40,8 @@
 2. Settings → Bindings → KV namespace: переменная `DB` → `course_bot_db` (общий с ботом: оттуда берётся чат Босса).
 3. Variables: `PUBLIC_ORIGIN` = `https://molodoy-autopilot.vesch-ua.workers.dev`.
    Secrets: `BOT_TOKEN` (тот же, что у бота курса), `TT_CLIENT_KEY`, `TT_CLIENT_SECRET`, `AP_SECRET` (любая длинная случайная строка).
-4. Triggers → Cron: `*/10 * * * *`.
+4. Будильник (cron на аккаунте занят): Durable Object, привязка `TICK` → класс `Ticker` (SQLite), см. `worker/wrangler.toml`.
+   Проверка: `GET /api/state` → `"alarm": true`. Без привязки воркер работает по-старому, слот дёргает задача Claude. **28.12: код готов и проверен локально, на Cloudflare ещё не загружен.**
 5. Открыть `https://molodoy-autopilot.vesch-ua.workers.dev/auth?key=AP_SECRET` → войти в TikTok → «Готово ✅».
 
 ### 3. Облачное окружение Claude

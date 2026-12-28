@@ -3,8 +3,14 @@ name = "molodoy-autopilot"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-[triggers]
-crons = ["*/10 * * * *"]
+# Cron не используется (лимит 5 на аккаунт занят). Вместо него будильник Durable Object:
+[[durable_objects.bindings]]
+name = "TICK"
+class_name = "Ticker"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ticker"]
 
 [[kv_namespaces]]
 binding = "DB"          # тот же KV course_bot_db, что у бота курса (оттуда берётся chat id Босса)
