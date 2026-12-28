@@ -374,14 +374,16 @@ def report(find, res=None):
     title = f"ЕЖЕДНЕВНЫЙ AI-МАРКЕТИНГ | {day}"
     if find.get("error"):
         return f"{title}\n\nАнализ не выполнен: {find['error']}"
-    posts = [x for x in res["posts"] if x["score"] is not None and x["age_h"] >= 6]     # моложе 6 ч ещё не разогнаны
+    posts = [x for x in res["posts"] if x["score"] is not None and 6 <= x["age_h"] <= 96]     # моложе 6 ч не разогнаны, старше 4 дней уже были в отчётах
     good = [x for x in posts if x["score"] >= 1][:2]
     weak = [x for x in reversed(posts) if x["score"] < 1][:2]
     bul = lambda xs, empty: "\n".join(f"• {t}" for t in xs) if xs else empty
-    parts = [title, "ЛУЧШИЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, True) for x in good) or "Выше медианы аккаунта пока никто."),
-             "СЛАБЫЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, False) for x in weak) or "Ниже медианы аккаунта никого.")]
-    if res["unposted"]:
-        parts.append("Не выложены: " + ", ".join(f"«{u['topic']}»" for u in res["unposted"][-3:]))
+    parts = [title, "ЛУЧШИЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, True) for x in good) or "За последние дни выше обычного никто."),
+             "СЛАБЫЕ РЕЗУЛЬТАТЫ:\n" + ("\n".join(line(x, False) for x in weak) or "За последние дни слабых нет.")]
+    since = (datetime.now(TZ) - timedelta(days=4)).strftime("%Y-%m-%d")
+    skipped = [u for u in res["unposted"] if u["id"][:10] >= since]
+    if skipped:
+        parts.append("Не выложены: " + ", ".join(f"«{u['topic']}»" for u in skipped[-3:]))
     parts += ["ЧТО ВЫЯВЛЕНО:\n" + bul(find.get("found", [])[:3], "Новых закономерностей нет."),
               "ЧТО ИЗМЕНЕНО:\n" + bul(find.get("changed", []), "Существенных изменений нет."),
               "ПЛАН ЭКСПЕРИМЕНТОВ:\n" + bul(find.get("plan", []), "Продолжаем текущий.")]

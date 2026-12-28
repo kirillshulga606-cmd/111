@@ -44,13 +44,14 @@ def main(a):
     accounts = json.load(open(LIST, encoding="utf-8"))
     os.makedirs(OUT, exist_ok=True)
     ok = 0
-    for i, acc in enumerate(sorted(accounts, key=lambda x: x.get("checked") or "")[:n]):
+    for i, acc in enumerate(sorted(accounts, key=lambda x: max(x.get("checked") or "", x.get("tried") or ""))[:n]):
         if i:
             time.sleep(PAUSE)
         try:
             posts = parse(get(f"https://www.tiktok.com/embed/@{acc['name']}").decode("utf-8", "replace"))
         except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
-            print(f"\n@{acc['name']}: не открылся ({e}), очередь за ним останется")
+            acc["tried"] = datetime.now(timezone.utc).isoformat(timespec="seconds")      # иначе закрытые каждую ночь занимают места живых
+            print(f"\n@{acc['name']}: не открылся ({e}), вернёмся к нему после остальных")
             continue
         if not posts:
             print(f"\n@{acc['name']}: постов не видно")
