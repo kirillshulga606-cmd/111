@@ -1,5 +1,5 @@
 // Локальная проверка воркера с поддельными KV, TikTok и Telegram: node test.mjs
-import w from "./worker.js";
+import w, { Ticker } from "./worker.js";
 const store = new Map();
 const DB = { async get(k, t) { const v = store.get(k); return v === undefined ? null : v; }, async put(k, v) { store.set(k, v); }, async delete(k) { store.delete(k); },
   async list({ prefix }) { return { keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } };
@@ -135,5 +135,34 @@ t(rb.ok && rb.start.includes("ap_test_bot?start=") && !JSON.parse(store.get("ap:
   t(!JSON.stringify(await (await q("/api/state?key=s")).json()).includes("good_key"), "key never exposed");
   t((await q("/api/post-now?id=a1", { method: "POST" })).status === 403, "post-now needs auth");
   globalThis.fetch = old;
+}
+// будильник: слот выходит без задачи Claude, один раз, поздний сбой уходит в бот
+{
+  const old = globalThis.fetch, m = new Map(); let alarmAt = null, posts = [], state = "processing", bot = 0;
+  for (const k of [...store.keys()]) if (k.startsWith("ap:q:")) store.delete(k);
+  globalThis.fetch = async (u, o = {}) => { u = String(u); await new Promise((r) => setTimeout(r, 5));
+    if (!u.startsWith("https://zernio.com/")) { bot++; return new Response('{"ok":true}'); }
+    if (u.endsWith("/posts")) posts.push(JSON.parse(o.body).tiktokSettings.description);
+    return new Response(JSON.stringify({ post: { _id: "p" + posts.length, platforms: [{ status: state, platformPostUrl: "https://tt/p" }] } }), { status: 200 }); };
+  const storage = { async put(k, v) { m.set(k, v); }, async delete(k) { m.delete(k); }, async list() { return new Map(m); }, async setAlarm(t) { alarmAt = t; } };
+  const E = { DB, AP_SECRET: "s", BOT_TOKEN: "b" }; const T = new Ticker({ storage }, E);
+  E.TICK = { idFromName: (n) => n, get: () => ({ fetch: (r) => T.fetch(r instanceof Request ? r : new Request(r)) }) };
+  const q = (path, body) => w.fetch(new Request("https://ap.example.workers.dev" + path, { method: "POST", body }), E);
+  const real = Date.now; let shift = 0; Date.now = () => real() + shift;
+  const get = async (id) => (await (await w.fetch(new Request("https://ap.example.workers.dev/api/state?key=s"), E)).json()).items.find((i) => i.id === id);
+  const add = async (id, inMs) => (await q("/api/queue?key=s", JSON.stringify({ id, slot: new Date(Date.now() + inMs).toISOString(), n: 6, caption: id, title: "t" }))).json();
+  const r = await add("d1", 3600e3); await add("d2", 2 * 3600e3);
+  t(r.alarm === true && Math.abs(alarmAt - Date.now() - 3600e3) < 2000, "alarm set to nearest slot");
+  await T.alarm(); t(posts.length === 0, "nothing before slot");
+  shift = 3600e3 + 500; await Promise.all([T.alarm(), q("/api/run-now?key=s"), q("/api/run-now?key=s")]);
+  t(posts.length === 1 && posts[0] === "d1" && (await get("d1")).status === "published" && (await get("d2")).status === "queued", "alarm + run-now = one post " + posts);
+  t(alarmAt > Date.now(), "next alarm planned");
+  state = "published"; shift += 4 * 60e3; await T.alarm();
+  t((await get("d1")).tt.status === "published" && posts.length === 1, "status settled, no second post");
+  state = "processing"; shift = 2 * 3600e3 + 500; await T.alarm(); state = "failed"; bot = 0; shift += 4 * 60e3; await T.alarm();
+  t((await get("d2")).status === "sent_tg" && posts.length === 2 && bot > 0, "late failure -> bot " + JSON.stringify(await get("d2")));
+  const n = bot; shift += 9 * 60e3; await T.alarm(); t(bot === n && posts.length === 2, "failure reported once");
+  t((await q("/api/run-now")).status === 403, "run-now via ticker needs key");
+  Date.now = real; globalThis.fetch = old;
 }
 console.log(`${ok} ok, ${fail} fail`); process.exit(fail ? 1 : 0);

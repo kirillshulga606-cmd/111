@@ -8,7 +8,8 @@
 // Секреты (необязательно): BOT_TOKEN, TT_CLIENT_KEY, TT_CLIENT_SECRET, AP_SECRET.
 // Без них: ключи TikTok Босс вставляет на странице /setup (хранятся в KV ap:cfg),
 // ключ API для задач Claude проверяется по SHA-256 (AP_KEY_SHA), сам ключ лежит в autopilot/config.json приватного репо.
-// Cron нет (лимит 5 на аккаунт): слоты дёргают задачи Claude через POST /api/run-now.
+// Cron нет (лимит 5 на аккаунт). Слоты публикует будильник Ticker (Durable Object, привязка TICK): ставится при /api/queue.
+// Без привязки TICK всё работает по-старому: слот дёргает задача Claude через POST /api/run-now.
 
 // файлы подтверждения URL-префикса TikTok (публичные, не секрет)
 const VERIFY = { "/tiktok7Q2tUom1ktM8K2AbZrrw4KNuOJUdboxu.txt": "tiktok-developers-site-verification=7Q2tUom1ktM8K2AbZrrw4KNuOJUdboxu" };
@@ -250,6 +251,43 @@ async function tick(env, origin) {
   }
 }
 
+// пост ушёл, но TikTok ещё обрабатывал: дочитать статус; если в итоге сбой, publish() делает ещё одну попытку, при неудаче карусель уходит в бот
+async function settle(env, origin) {
+  for (const key of await listQueue(env)) {
+    const item = JSON.parse((await env.DB.get(key)) || "null");
+    if (!item || item.status !== "published" || !item.tt || item.tt.status === "published" || Date.now() - Date.parse(item.slot) > 3 * 3600e3) continue;
+    const tt = await zerPost(env, origin, { ...item, music: null }).catch(() => null); if (!tt) continue; // здесь только чтение: у item.tt есть id и он не failed
+    item.tt = tt;
+    if (tt.status === "failed") await publish(env, origin, key, item);
+    else await env.DB.put(key, JSON.stringify(item), { expirationTtl: 60 * DAY });
+  }
+}
+
+// ── Будильник (Durable Object, бесплатный план) ──────────────
+// Помнит моменты слот, слот+4 мин, слот+12 мин. Все публикации (будильник, run-now, post-now) идут через один замок:
+// если задача Claude и будильник сработают одновременно, второй пост не создастся.
+const ORIGIN = "https://molodoy-autopilot.vesch-ua.workers.dev";
+export class Ticker {
+  constructor(state, env) { this.state = state; this.env = env; this.last = Promise.resolve(); }
+  lock(fn) { const run = this.last.then(fn); this.last = run.catch(() => {}); return run; }
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname !== "/alarm-at") return this.lock(() => handle(req, { ...this.env, TICK: null }));
+    const slot = Number(url.searchParams.get("slot"));
+    for (const m of [0, 4, 12]) { const t = Math.max(slot + m * 60e3, Date.now() + 1000); await this.state.storage.put("t:" + t, t); }
+    await this.plan(); return new Response("ok");
+  }
+  async plan() { const next = Math.min(...(await this.state.storage.list({ prefix: "t:" })).values()); if (Number.isFinite(next)) await this.state.storage.setAlarm(next); }
+  async alarm() {
+    const due = [...(await this.state.storage.list({ prefix: "t:" }))].filter(([, t]) => t <= Date.now() + 1000);
+    const origin = this.env.PUBLIC_ORIGIN || ORIGIN;
+    await this.lock(async () => { await tick(this.env, origin); await settle(this.env, origin); }); // ошибка = Cloudflare повторит будильник сам
+    for (const [k] of due) await this.state.storage.delete(k);
+    await this.plan();
+  }
+}
+const ticker = (env) => env.TICK.get(env.TICK.idFromName("ap"));
+
 async function stats(env) {
   const tok = await ttToken(env);
   if (!tok) return { error: "no_token" };
@@ -264,8 +302,7 @@ async function stats(env) {
   return { videos };
 }
 
-export default {
-  async fetch(req, env) {
+async function handle(req, env) {
     const url = new URL(req.url); const p = url.pathname;
     if (VERIFY[p]) return new Response(VERIFY[p]);
     if (p === "/") return html(HOME);
@@ -370,7 +407,8 @@ export default {
         const old = JSON.parse((await env.DB.get(key)) || "null");
         if (old && old.status !== "queued") return json({ error: "slot already used", old }, 409);
         await env.DB.put(key, JSON.stringify({ ...it, slot: new Date(it.slot).toISOString(), status: "queued" }), { expirationTtl: 60 * DAY });
-        return json({ ok: true, key });
+        if (env.TICK) await ticker(env).fetch("https://ticker/alarm-at?slot=" + Date.parse(it.slot));
+        return json({ ok: true, key, alarm: !!env.TICK });
       }
       if (p === "/api/cancel" && req.method === "POST") {
         const key = `ap:q:${new Date(url.searchParams.get("slot")).toISOString()}`;
@@ -386,7 +424,7 @@ export default {
         const t = JSON.parse((await env.DB.get("ap:tt:token")) || "null");
         return json({ now: new Date().toISOString(), tt_keys: !!(await ttCfg(env)), tiktok: t ? { open_id: t.open_id, scope: t.scope, refresh_expires_at: t.refresh_expires_at } : null,
           telegram: await (async () => { const b = await botCfg(env); return { bot: b.username || (b.token ? "secret" : null), chat: !!b.chat }; })(),
-          autopost: !!(await env.DB.get("ap:zer")), mode: (await env.DB.get("ap:mode")) || "telegram", items });
+          autopost: !!(await env.DB.get("ap:zer")), alarm: !!env.TICK, mode: (await env.DB.get("ap:mode")) || "telegram", items });
       }
       if (p === "/api/stats") return json(await stats(env));
       if (p === "/api/run-now" && req.method === "POST") { await tick(env, url.origin); return json({ ok: true }); }
@@ -425,6 +463,14 @@ export default {
       return json({ error: "unknown" }, 404);
     }
     return new Response("not found", { status: 404 });
+}
+
+export default {
+  async fetch(req, env) {
+    const p = new URL(req.url).pathname;
+    // публикация только через замок будильника; ключ проверяет handle()
+    if (env.TICK && req.method === "POST" && (p === "/api/run-now" || p === "/api/post-now")) return ticker(env).fetch(req);
+    return handle(req, env);
   },
 
   async scheduled(event, env, ctx) {

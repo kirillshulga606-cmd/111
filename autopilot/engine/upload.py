@@ -80,6 +80,10 @@ def main(spec_path, out, slot_local):
     if photo_registry.check_spec(spec_path):
         sys.exit("в карусели есть уже использованные фото, не отправляю: замени кадры и собери заново")
     cid = spec["id"]
+    # слот уже занят другой каруселью (сборка на день): не затирать её
+    busy = [i for i in call("GET", "/api/state")["items"] if i.get("slot_local") == slot_local and i["id"] != cid]
+    if busy:
+        sys.exit(f"слот {slot_local} уже занят: {busy[0]['id']} ({busy[0]['status']}), не отправляю")
     total = len(spec["slides"]) + 1
     for n in range(1, total + 1):
         with open(os.path.join(out, "jpg", f"{n:02d}.jpg"), "rb") as f:
