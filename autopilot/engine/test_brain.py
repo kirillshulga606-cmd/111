@@ -48,10 +48,11 @@ day = lambda pid, head, **meta: {"id": pid, "meta": {"theme": "долги", **me
 old = [day("2026-12-29-1200-a", "3 МИЛЛИАРДЕРА: КУДА ТЫ?")]
 assert b.variety(day("2026-12-30-0100-b", "3 МИЛЛИАРДЕРА: А ТЫ?"), old), "вторая «3 миллиардера» за день сборки, 01:00 тоже этот день"
 assert not b.variety(day("2026-12-30-1200-b", "3 МИЛЛИАРДЕРА: А ТЫ?"), old), "на следующий день можно"
-assert not b.variety(day("2026-12-29-1900-b", "ПОЧЕМУ ТЫ В ДОЛГАХ?"), old)
+assert not b.variety(day("2026-12-29-1900-b", "ПОЧЕМУ ТЫ В ДОЛГАХ?", theme="цены"), old)
 assert b.variety(day("2026-12-29-1530-c", "ПОЧЕМУ ТЫ В ДОЛГАХ?", theme="цены"), old), "15:30 = новая тема"
 assert not b.variety(day("2026-12-29-1530-c", "ПОЧЕМУ ТЫ ПЕРЕПЛАЧИВАЕШЬ?", theme="цены", new_topic=True), old)
 assert b.variety(day("2026-12-30-1530-c", "ПОЧЕМУ ТЫ В ДОЛГАХ?", new_topic=True), old), "тема уже была"
+assert b.variety(day("2026-12-29-1900-b", "ПОЧЕМУ ТЫ В ДОЛГАХ?"), [day("2026-12-29-1200-a", "ТЫ КТО?")]), "две одинаковые темы за день"
 import rivals
 now = 1798400000
 post = lambda age, v: {"id": str((now - age * 86400) << 32), "desc": "", "views": v, "cover": None}
