@@ -44,11 +44,20 @@ assert b.problems({"slides": []}), "без разметки нельзя"
 hook = lambda head, paras=("Сохрани: 3 проверки",): [x for x in b.problems({"slides": [{"head": head, "paras": list(paras)}]}) if "R17" in x]
 assert not hook("3 МИЛЛИАРДЕРА: КУДА<br>УХОДЯТ <span class=\"hl\">твои</span> ДЕНЬГИ?") and not hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?")
 assert hook("3 МИЛЛИАРДЕРА О КНИГАХ") and hook("ЧТО ОНИ КУПИЛИ?") and hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?", ()), "вопрос зрителю и польза обязательны"
+day = lambda pid, head, **meta: {"id": pid, "meta": {"theme": "долги", **meta}, "slides": [{"head": head}]}
+old = [day("2026-12-29-1200-a", "3 МИЛЛИАРДЕРА: КУДА ТЫ?")]
+assert b.variety(day("2026-12-30-0100-b", "3 МИЛЛИАРДЕРА: А ТЫ?"), old), "вторая «3 миллиардера» за день сборки, 01:00 тоже этот день"
+assert not b.variety(day("2026-12-30-1200-b", "3 МИЛЛИАРДЕРА: А ТЫ?"), old), "на следующий день можно"
+assert not b.variety(day("2026-12-29-1900-b", "ПОЧЕМУ ТЫ В ДОЛГАХ?"), old)
+assert b.variety(day("2026-12-29-1530-c", "ПОЧЕМУ ТЫ В ДОЛГАХ?", theme="цены"), old), "15:30 = новая тема"
+assert not b.variety(day("2026-12-29-1530-c", "ПОЧЕМУ ТЫ ПЕРЕПЛАЧИВАЕШЬ?", theme="цены", new_topic=True), old)
+assert b.variety(day("2026-12-30-1530-c", "ПОЧЕМУ ТЫ В ДОЛГАХ?", new_topic=True), old), "тема уже была"
 import rivals
 now = 1798400000
 post = lambda age, v: {"id": str((now - age * 86400) << 32), "desc": "", "views": v, "cover": None}
 ps = [post(1, 100), post(2, 100), post(3, 120), post(4, 900), post(400, 99999)]
 assert [p["views"] for p in rivals.hits(ps, now=now)] == [900], "старые закреплённые посты не в счёт"
+assert [p["views"] for p in rivals.best(ps)][:2] == [99999, 900], "у нового аккаунта берём лучшее за всё видимое"
 assert not rivals.hits(ps, seen=[ps[3]["id"]], now=now) and rivals.parse("ratelimit triggered") == []
 import cover as c
 spec = lambda heroes, head, faces=(), inner=(): {"heroes": heroes, "slides": [{"head": head, "faces": [{"name": n} for n in faces]}] + [{"head": h} for h in inner]}

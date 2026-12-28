@@ -47,6 +47,9 @@ NAMES = {"views": "просмотры", "reach": "охват", "likes": "лай�
          "comment_rate": "доля комментариев", "share_rate": "доля репостов", "save_rate": "доля сохранений",
          "follow_rate": "подписки с просмотров", "avg_watch_s": "время просмотра", "full_rate": "досмотры"}
 VIEWER = re.compile(r"\b(ты|теб[яе]|тобой|тво\w+|\w+[еёи]шь(ся)?)\b", re.I)      # обращение к зрителю на «ты»
+# формула «3 миллиардера…» в начале заголовка: не чаще одной в день (R21)
+GROUP = re.compile(r"^\s*\d+\s+(\w+\s+)?(миллиардер|миллионер|предпринимател|основател|богач|знаменитост|звезд|звёзд)", re.I)
+NEW_SLOT = "1530"   # слот, где тема всегда новая для канала (R22)
 MIN_PEERS = 5      # меньше постов такого же возраста -> сравнение только предварительное
 
 
@@ -326,6 +329,7 @@ def brief():
             print(f"- {e['id']}: {e['hypothesis']} Меняем только: {e['variable']}. Сделано {len(done)} из {e['target_n']}.")
     recent = sorted((p for p in posts.values() if p.get("meta")), key=lambda p: p.get("sent_at") or "9")[-5:]
     print("\nПОСЛЕДНИЕ ХУКИ (не повторять один и тот же подряд):", ", ".join(p["meta"].get("hook", "?") for p in recent))
+    print("ПОСЛЕДНИЕ ТЕМЫ (не повторять подряд):", ", ".join(p["meta"].get("theme", "?") for p in recent))
     print("ПОСЛЕДНИЕ ФОРМАТЫ (R19, чередовать):", ", ".join(p["meta"].get("structure", "?") for p in recent))
 
 
@@ -353,7 +357,47 @@ def problems(spec):
         bad.append("обложка: в крупном заголовке нужен вопрос про самого зрителя, на «ты» и со знаком «?» (R17)")
     if not any(plain(p) for p in first.get("paras") or []):
         bad.append("обложка: под вопросом нужна строка с пользой для зрителя (R17)")
+    bad += variety(spec, run_specs())
     return bad + cover.problems(spec)                       # все герои на обложке, имена в заголовках (Босс 23.12)
+
+
+def run_specs():
+    return [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(ROOT, "runs", "*", "*", "spec.json")))]
+
+
+def build_day(pid):
+    """День сборки и слот из id «ГГГГ-ММ-ДД-ЧЧММ-…»: слот 01:00 относится к предыдущему дню."""
+    m = re.match(r"(\d{4}-\d\d-\d\d)-(\d{4})-", pid or "")
+    if not m:
+        return None, None
+    day = datetime.fromisoformat(m[1]) - timedelta(days=int(m[2] < "0700"))
+    return day.date().isoformat(), m[2]
+
+
+def variety(spec, others):
+    """Разные темы (Босс 28.12): подпись темы, одна «3 миллиардера» в день, новая тема в слоте 15:30."""
+    m, bad = spec.get("meta") or {}, []
+    theme = norm(m.get("theme"))
+    if not theme:
+        bad.append("meta.theme: тема двумя-тремя словами («долги», «первая работа», «психология цен»), список в log/themes.md")
+    day, slot = build_day(spec.get("id"))
+    head = plain(((spec.get("slides") or [{}])[0]).get("head"))
+    older = [o for o in others if o.get("id") != spec.get("id")]
+    if GROUP.search(head) and day:
+        same = [o["id"] for o in older if build_day(o.get("id"))[0] == day
+                and GROUP.search(plain(((o.get("slides") or [{}])[0]).get("head")))]
+        if same:
+            bad.append(f"обложка: «N миллиардеров…» не чаще раза в день, сегодня уже {same[0]}. Другой заход заголовка (R21)")
+    if slot == NEW_SLOT:
+        if not m.get("new_topic"):
+            bad.append("слот 15:30: нужна новая для канала тема, meta.new_topic = true (R22)")
+        if GROUP.search(head):
+            bad.append("новая тема: без формулы «N миллиардеров…» (R22)")
+    if m.get("new_topic") and theme:
+        used = [o["id"] for o in older if norm((o.get("meta") or {}).get("theme")) == theme and o.get("id", "") < spec.get("id", "")]
+        if used:
+            bad.append(f"meta.new_topic: тема «{m['theme']}» уже была ({used[0]}), возьми другую из log/themes.md")
+    return bad
 
 
 # ── отчёт ────────────────────────────────────────────────────

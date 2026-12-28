@@ -39,6 +39,12 @@ def hits(posts, seen=(), now=None):
                   key=lambda p: -p["x"])
 
 
+def best(posts, now=None):
+    """Первый разбор аккаунта: самое залетевшее из всего видимого, в том числе закреплённое старое."""
+    md = median(p["views"] for p in posts) if posts else 0
+    return [{**p, "x": round(p["views"] / md, 1) if md else 0} for p in sorted(posts, key=lambda p: -p["views"])[:3]]
+
+
 def main(a):
     n = next((int(x) for x in a if x.isdigit()), 6)
     accounts = json.load(open(LIST, encoding="utf-8"))
@@ -57,8 +63,9 @@ def main(a):
             print(f"\n@{acc['name']}: постов не видно")
             continue
         ok += 1
-        found = hits(posts, acc.get("seen", []))
-        print(f"\n@{acc['name']} ({acc['why']}): новых сильных постов {len(found)}")
+        first = not acc.get("checked")
+        found = best(posts) if first else hits(posts, acc.get("seen", []))
+        print(f"\n@{acc['name']} ({acc['why']}): " + ("лучшее у нового аккаунта" if first else f"новых сильных постов {len(found)}"))
         for p in found[:3]:
             day = datetime.fromtimestamp(int(p["id"]) >> 32, timezone.utc).strftime("%d.%m")
             path = os.path.join(OUT, f"{acc['name']}-{p['id']}.jpg")
@@ -72,7 +79,9 @@ def main(a):
             acc["seen"] = (acc.get("seen", []) + [p["id"] for p in found[:3]])[-60:]
     if "--mark" in a:
         json.dump(accounts, open(LIST, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"\nоткрылось аккаунтов: {ok}")
+    today = datetime.now(timezone.utc).date()
+    new = [x["name"] for x in accounts if x.get("added") and (today - datetime.fromisoformat(x["added"]).date()).days < 1]
+    print(f"\nоткрылось аккаунтов: {ok}; новых за сутки в списке: {len(new)} из 2 нужных")
     return 0 if ok else 1
 
 
