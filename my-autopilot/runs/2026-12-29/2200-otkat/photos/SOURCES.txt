@@ -1,1 +1,6 @@
 Всё нарисовано кодом (art.py), экраны это примеры.
+
+live1 https://www.pexels.com/photo/6624429/
+live2 https://www.pexels.com/photo/5496463/
+live3 https://www.pexels.com/photo/41497909/
+live4 https://www.pexels.com/photo/3770000/

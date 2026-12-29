@@ -9,7 +9,7 @@
  "heroes": [],
  "slides": [
   {
-   "photo": "cover.jpg",
+   "photo": "live1.jpg",
    "pos": "50% 0%",
    "head": "ВАЙБКОДИШЬ ПРОЕКТ,<br>А НЕЙРОСЕТЬ<br><span class=\"hl\">всё сломала?</span>",
    "head_size": 70,
@@ -20,8 +20,8 @@
    "hook": "Смотри, как…"
   },
   {
-   "photo": "saves.jpg",
-   "pos": "50% 0%",
+   "photo": "live2.jpg",
+   "pos": "50% 60%",
    "head": "КАЖДЫЙ ЗАПРОС<br><span class=\"hl\">это сохранение</span>",
    "head_size": 76,
    "paras": [
@@ -31,8 +31,8 @@
    "hook": "Как вернуться?"
   },
   {
-   "photo": "esc.jpg",
-   "pos": "50% 0%",
+   "photo": "live3.jpg",
+   "pos": "8% 50%",
    "head": "НАЖМИ Esc<br><span class=\"hl\">два раза</span>",
    "head_size": 76,
    "paras": [
@@ -42,7 +42,7 @@
    "hook": "Что нажать потом?"
   },
   {
-   "photo": "menu.jpg",
+   "photo": "live4.jpg",
    "pos": "50% 0%",
    "head": "КОД НАЗАД,<br><span class=\"hl\">чат на месте</span>",
    "head_size": 76,
@@ -60,7 +60,7 @@
  "tags": {
   "hook": "вайбкодишь X, а Y",
   "format": "решение",
-  "media": "свой слайд"
+  "media": "фото"
  },
  "alt_heads": [
   "НЕЙРОСЕТЬ СЛОМАЛА КОД? Отмотай назад",
