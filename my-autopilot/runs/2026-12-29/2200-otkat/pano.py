@@ -11,9 +11,9 @@ def img(x, y, w, h, src, style=""):
     return f'<img src="file://{src}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;object-fit:cover;{style}">'
 CARD = "border-radius:36px;box-shadow:0 40px 70px rgba(0,0,0,.75),0 0 0 3px #333;"
 v = img(4320, 0, 1080, 1920, out / "jpg" / "05.jpg")
-# линия отката: идёт по всем слайдам, над текстом; на финале уходит выше заголовка
-line = "M 60 900 C 500 1050, 800 800, 1180 800 S 1900 1020, 2240 760 S 2900 440, 3300 720 S 4000 1080, 4420 760 S 4900 420, 5150 470"
-v += f'<svg style="position:absolute;left:0;top:0;mix-blend-mode:lighten" width="5400" height="1920"><path d="{line}" fill="none" stroke="#016030" stroke-width="46" stroke-linecap="round"/><path d="M 130 830 L 45 902 L 140 965" fill="none" stroke="#016030" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+# стрелка по ходу листания, к финалу: идёт по всем слайдам, над текстом; на финале уходит выше заголовка
+line = "M -60 900 C 500 1050, 800 800, 1180 800 S 1900 1020, 2240 760 S 2900 440, 3300 720 S 4000 1080, 4420 760 S 4900 420, 5148 470"
+v += f'<svg style="position:absolute;left:0;top:0;mix-blend-mode:lighten" width="5400" height="1920"><path d="{line}" fill="none" stroke="#016030" stroke-width="46" stroke-linecap="round"/><path d="M 5065 400 L 5152 470 L 5070 545" fill="none" stroke="#016030" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 v += img(250, 170, 1080, 1240, here / "photos/cover.jpg", "mix-blend-mode:lighten;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 70%)")
 v += img(1520, 370, 860, 600, here / "photos/live2.jpg", CARD + "object-position:50% 62%;transform:rotate(-3deg)")
 v += img(2640, 370, 780, 600, here / "photos/live3.jpg", CARD + "object-position:14% 50%;transform:rotate(3deg)")
