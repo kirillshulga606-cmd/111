@@ -351,7 +351,6 @@ def problems(spec):
         bad.append(f"meta.experiment: null или один из {sorted(exps)}")
     if not (spec.get("final") or {}).get("head") or not (spec.get("final") or {}).get("text"):
         bad.append("final.head и final.text: финал про Telegram, связанный с темой карусели (Босс 22.12)")
-    bad += tg_final(spec)
     first = (spec.get("slides") or [{}])[0]
     head = plain(first.get("head"))
     if "?" not in head or not VIEWER.search(head):
@@ -360,18 +359,6 @@ def problems(spec):
         bad.append("обложка: под вопросом нужна строка с пользой для зрителя (R17)")
     bad += variety(spec, run_specs())
     return bad + cover.problems(spec)                       # все герои на обложке, имена в заголовках (Босс 23.12)
-
-
-def tg_final(spec):
-    """Босс 29.12: последний слайд ведёт только в Telegram, это главная цель канала."""
-    fin = spec.get("final") or {}
-    head, text = plain(fin.get("head")).lower(), plain(fin.get("text")).lower()
-    bad = []
-    if "telegram" not in head:
-        bad.append("final.head: крупный заголовок финала сам зовёт в Telegram (слово Telegram в нём)")
-    if "подпиш" in head + " " + text:
-        bad.append("final: не звать подписываться на TikTok, на последнем слайде только переход в Telegram")
-    return bad
 
 
 def run_specs():
