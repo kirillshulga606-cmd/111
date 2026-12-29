@@ -70,4 +70,6 @@ assert c.problems(spec(two, "2 МИЛЛИАРДЕРА О РАБОТЕ", ["Без
 assert c.problems(spec(two, "БЕЗОС И МАСК", two, both[:1])), "герой без имени в заголовке своего слайда"
 assert not c.problems(spec([], "NIKE И APPLE")) and c.problems({"slides": []}), "людей нет: heroes пустой, но указан"
 assert {r["id"]: r for r in json.load(open(os.path.join(b.ROOT, "log", "db", "knowledge.json")))["rules"]}["R11"]["status"] == "keep", "правило Босса не отменяется"
+assert not b.tg_final({"final": {"head": "ПРОМТЫ ЖДУТ<br>В <span class=\"hl\">Telegram</span>", "text": "Бесплатные нейросети и инструкции."}})
+assert len(b.tg_final({"final": {"head": "НАЧНИ С ИДЕИ", "text": "Подпишись. А в Telegram обучение."}})) == 2, "слабый финал не проходит"
 print("ok")
