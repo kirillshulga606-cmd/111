@@ -357,6 +357,8 @@ def problems(spec):
         bad.append("обложка: в крупном заголовке нужен вопрос про самого зрителя, на «ты» и со знаком «?» (R17)")
     if not any(plain(p) for p in first.get("paras") or []):
         bad.append("обложка: под вопросом нужна строка с пользой для зрителя (R17)")
+    if not re.search(r"[\w.]+/video/\d+", str(m.get("source") or "")):
+        bad.append("meta.source: залетевший ролик чужого канала, откуда идея («ник/video/ID»); свои идеи не придумывать (Босс 29.12)")
     bad += variety(spec, run_specs())
     return bad + cover.problems(spec)                       # все герои на обложке, имена в заголовках (Босс 23.12)
 

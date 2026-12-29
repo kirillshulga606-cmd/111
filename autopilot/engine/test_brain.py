@@ -70,4 +70,6 @@ assert c.problems(spec(two, "2 МИЛЛИАРДЕРА О РАБОТЕ", ["Без
 assert c.problems(spec(two, "БЕЗОС И МАСК", two, both[:1])), "герой без имени в заголовке своего слайда"
 assert not c.problems(spec([], "NIKE И APPLE")) and c.problems({"slides": []}), "людей нет: heroes пустой, но указан"
 assert {r["id"]: r for r in json.load(open(os.path.join(b.ROOT, "log", "db", "knowledge.json")))["rules"]}["R11"]["status"] == "keep", "правило Босса не отменяется"
+src = lambda m: [x for x in b.problems({"meta": m, "slides": []}) if "meta.source" in x]
+assert src({}) and not src({"source": "moneycoachdave/video/7721444484147318030"}), "идея только из чужого залёта"
 print("ok")
