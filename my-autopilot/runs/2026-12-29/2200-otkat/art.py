@@ -9,7 +9,7 @@ def site(ok, w=820, k=1):
         + b(30, 390, 380, 80, "#016030", 11, "Купить" if ok else "undefined", 120, 20) + ("" if ok else b(330, 380, 300, 70, "#d8360c", -5, "Ошибка", 20, -40)))
 def undo(x, y, k, bg="#016030"):
     return f'<div class="a" style="left:{x}px;top:{y}px;width:{k}px;height:{k}px;border-radius:50%;background:{bg};box-shadow:0 20px 40px rgba(0,0,0,.5)"><svg width="{k}" height="{k}" viewBox="0 0 200 200"><path d="M62 84 H122 A34 34 0 0 1 122 152 H84 M88 54 L58 84 L88 114" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-P["cover"] = browser(90, 265, 860, 560, box(20, 0, 820, 560, "", site(False)), "#f1f1ee", "transform:rotate(-2deg);") + undo(770, 590, 220)
+P["cover"] = browser(90, 265, 860, 560, box(20, 0, 820, 560, "", site(False)), "#f1f1ee", "transform:rotate(-2deg);")
 def row(y, t, q, st, bg, bad=False):
     return card(110, y, 860, 112, f"border-left:20px solid {bg};border-radius:26px;", f'<div style="position:absolute;left:32px;top:34px;font:600 32px Inter;color:#777">{t}</div><div style="position:absolute;left:150px;top:30px;font:700 38px Inter">{q}</div><div class="h" style="position:absolute;right:26px;top:24px;background:{bg};color:#fff;border-radius:18px;padding:10px 22px;font-size:34px">{st}</div>')
 P["saves"] = txt(110, 262, "Копия делается сама перед каждым запросом", 38, "#b9c0bc") + row(330, "14:02", "Сделай меню", "работает", "#016030") + row(464, "14:10", "Добавь корзину", "работает", "#016030") + row(598, "14:25", "Поменяй цвета", "сломалось", "#d8360c")
