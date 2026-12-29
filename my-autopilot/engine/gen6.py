@@ -10,7 +10,7 @@ import os, sys, re, json
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from final_tg import final_tg
+from final_tg import final_tg, final_card
 
 CREAM, BLACK, GREEN, GREY = "#FDFDFD", "#060606", "#016030", "#BDBDBD"
 ZX, ZY, ZW, ZH = 70, 270, 830, 1330   # рабочая зона TikTok (Босс 15.12: всё ниже)
@@ -131,7 +131,10 @@ def build(spec, out, ov=None):
         body += tease(s["hook"])
         page(i, body, bleed(s["photo"], s.get("pos", "50% 20%"), bh, s.get("grayscale", gray), cover))
     fin = spec.get("final") or {}
-    page(TOTAL, final_tg(GREEN, CREAM, GREY, HDR, fin.get("head") and typo(fin["head"]), fin.get("text") and lines(bwrap(fin["text"], 36))))
+    if fin.get("inside"):
+        page(TOTAL, final_card(GREEN, CREAM, GREY, HDR, typo(fin["head"]), [typo(x) for x in fin["inside"]]))
+    else:
+        page(TOTAL, final_tg(GREEN, CREAM, GREY, HDR, fin.get("head") and typo(fin["head"]), fin.get("text") and lines(bwrap(fin["text"], 36))))
 
 
 if __name__ == "__main__":
