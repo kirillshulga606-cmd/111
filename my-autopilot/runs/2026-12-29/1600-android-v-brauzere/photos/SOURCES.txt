@@ -1,0 +1,3 @@
+src-home.png, src-ai.png, src-apps.png: вырезан экран телефона из скриншотов README, лицензия MIT
+https://github.com/Aditya1404Sal/wasmdroid/tree/main/docs/screenshots (page-light, ai-panel-light, apps-light)
+Остальное нарисовано кодом (art.py).
