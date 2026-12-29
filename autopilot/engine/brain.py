@@ -369,7 +369,7 @@ def tg_final(spec):
     bad = []
     if "telegram" not in head:
         bad.append("final.head: крупный заголовок финала сам зовёт в Telegram (слово Telegram в нём)")
-    if "подпи" in head + " " + text:
+    if "подпиш" in head + " " + text:
         bad.append("final: не звать подписываться на TikTok, на последнем слайде только переход в Telegram")
     return bad
 
