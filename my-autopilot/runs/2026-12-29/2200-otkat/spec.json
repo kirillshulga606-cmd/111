@@ -9,7 +9,7 @@
  "heroes": [],
  "slides": [
   {
-   "photo": "live1.jpg",
+   "photo": "cover.jpg",
    "pos": "50% 0%",
    "head": "ВАЙБКОДИШЬ ПРОЕКТ,<br>А НЕЙРОСЕТЬ<br><span class=\"hl\">всё сломала?</span>",
    "head_size": 70,
@@ -42,7 +42,7 @@
    "hook": "Что нажать потом?"
   },
   {
-   "photo": "live4.jpg",
+   "photo": "menu.jpg",
    "pos": "50% 0%",
    "head": "КОД НАЗАД,<br><span class=\"hl\">чат на месте</span>",
    "head_size": 76,
@@ -60,7 +60,7 @@
  "tags": {
   "hook": "вайбкодишь X, а Y",
   "format": "решение",
-  "media": "фото"
+  "media": "микс"
  },
  "alt_heads": [
   "НЕЙРОСЕТЬ СЛОМАЛА КОД? Отмотай назад",
