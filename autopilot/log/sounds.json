@@ -399,11 +399,12 @@
   "dur": 44,
   "source": "избранное",
   "post": null,
-  "last_used": "2026-12-23T10:00:00+00:00",
+  "last_used": "2026-12-29T23:00:00+00:00",
   "used_in": [
-   "2026-12-23-1200-kuda-vlozhili"
+   "2026-12-23-1200-kuda-vlozhili",
+   "2026-12-30-0100-podpiski"
   ],
-  "round": 1
+  "round": 2
  },
  {
   "id": "7601037808778708993",
@@ -440,11 +441,12 @@
   "dur": 60,
   "source": "избранное",
   "post": null,
-  "last_used": "2026-12-26T17:00:00+00:00",
+  "last_used": "2026-12-29T20:00:00+00:00",
   "used_in": [
-   "2026-12-26-1900-utro-milliarderov"
+   "2026-12-26-1900-utro-milliarderov",
+   "2026-12-29-2200-kosovan-macpaw"
   ],
-  "round": 1
+  "round": 2
  },
  {
   "id": "7632450894264748049",
