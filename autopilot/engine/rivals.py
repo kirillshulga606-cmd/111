@@ -50,7 +50,7 @@ def main(a):
     accounts = json.load(open(LIST, encoding="utf-8"))
     os.makedirs(OUT, exist_ok=True)
     ok = 0
-    for i, acc in enumerate(sorted(accounts, key=lambda x: max(x.get("checked") or "", x.get("tried") or ""))[:n]):
+    for i, acc in enumerate(sorted(accounts, key=lambda x: (not x.get("always"), max(x.get("checked") or "", x.get("tried") or "")))[:n]):
         if i:
             time.sleep(PAUSE)
         try:
