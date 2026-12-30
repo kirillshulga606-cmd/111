@@ -1,5 +1,5 @@
 """Поставить готовую карусель MY в очередь на слот по Кишинёву.
-Если рядом со spec.json есть telegram.txt и telegram.png, они уходят постом в Telegram (/api/tg-post).
+Если рядом со spec.json есть telegram.txt и telegram.png (или telegram.mp4), они уходят постом в Telegram (/api/tg-post).
 usage: python3 upload.py SPEC.json OUT_DIR "2026-12-27 13:00"   (AP_URL меняет адрес воркера)
 Отказывает, если: есть замечания рендера, ссылок нет в Telegram, картинка или сайт уже были."""
 import html
@@ -83,9 +83,13 @@ def main(spec_path, out, slot_local):
     base = os.path.dirname(os.path.abspath(spec_path))
     post, pic = os.path.join(base, "telegram.txt"), os.path.join(base, "telegram.png")
     text = open(post, encoding="utf-8").read().strip() if os.path.exists(post) else ""
+    video = os.path.join(base, "telegram.mp4")  # если есть, уходит вместо картинки
+    video = video if os.path.exists(video) else None
+    if video and os.path.getsize(video) > 20 * 1024 * 1024:
+        sys.exit("telegram.mp4 больше 20 МБ: сжать")
     if text:  # ссылки появятся в канале этим же постом, за 5 минут до карусели
-        if not os.path.exists(pic):
-            sys.exit("есть telegram.txt, но нет telegram.png")
+        if not video and not os.path.exists(pic):
+            sys.exit("есть telegram.txt, но нет telegram.png или telegram.mp4")
         if "\u2014" in text or len(text) > 4096 or any(ord(c) > 0x2600 for c in text):
             sys.exit("в посте длинное тире, эмодзи или он слишком длинный")
         seen = len(html.unescape(re.sub(r"<[^>]+>", "", text)).encode("utf-16-le")) // 2
@@ -114,14 +118,16 @@ def main(spec_path, out, slot_local):
     jpgs = sorted(f for f in os.listdir(os.path.join(out, "jpg")) if f.endswith(".jpg"))
     for i, f in enumerate(jpgs, 1):
         call("PUT", f"/api/img?id={cid}&n={i:02d}", open(os.path.join(out, "jpg", f), "rb").read(), "image/jpeg")
-    if text:
+    if text and video:
+        call("PUT", f"/api/img?id={cid}&n=98", open(video, "rb").read(), "video/mp4")
+    elif text:
         import io
         from PIL import Image
         buf = io.BytesIO()
         Image.open(pic).convert("RGB").save(buf, "JPEG", quality=92)
         call("PUT", f"/api/img?id={cid}&n=99", buf.getvalue(), "image/jpeg")
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/Chisinau")).astimezone(ZoneInfo("UTC"))
-    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), **({"tg_text": text} if text else {})}
+    item = {"id": cid, "slot": slot.isoformat(), "n": len(jpgs), "title": spec.get("title", ""), "caption": spec.get("caption", ""), **({"tg_text": text} if text else {}), **({"tg_video": True} if text and video else {})}
     if mode == "tg":
         # воркер видит готовый tt и только читает тот старый пост: новый в TikTok не создаётся, ТГ выходит как обычно
         item["tt"] = {"id": pause["post_id"], "status": "published"}

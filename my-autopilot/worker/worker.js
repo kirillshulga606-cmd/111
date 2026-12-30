@@ -43,6 +43,12 @@ const TG_CHAT = "@MY_about_AI";
 async function tgSend(env, origin, item) {
   const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token); if (!token) return { ok: false, description: "no bot" };
   const call = async (m, body) => (await fetch(`https://api.telegram.org/bot${token}/${m}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, parse_mode: "HTML", ...body }) })).json(); // разметка: b, i, u, a, tg-spoiler, blockquote, code
+  if (item.tg_video) { // видео по теме (Босс 30.12 23:46): файл лежит в KV под номером 98
+    const v = await env.DB.get(`my:img:${item.id}:98`, "arrayBuffer"); if (!v) return { ok: false, description: "видео не найдено" };
+    const f = new FormData(); f.set("chat_id", TG_CHAT); f.set("parse_mode", "HTML"); f.set("caption", item.tg_text); f.set("supports_streaming", "true");
+    f.set("video", new Blob([v], { type: "video/mp4" }), "video.mp4");
+    return (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: "POST", body: f })).json();
+  }
   const photo = `${origin}/m/${item.id}/99.jpg`;
   if (item.tg_text.replace(/<[^>]+>/g, "").length <= 1024) return call("sendPhoto", { photo, caption: item.tg_text });
   const r = await call("sendPhoto", { photo }); return r.ok ? call("sendMessage", { text: item.tg_text }) : r;
