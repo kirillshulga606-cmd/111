@@ -81,7 +81,7 @@ def main(spec_path, out, slot_local):
         sys.exit("в карусели есть уже использованные фото, не отправляю: замени кадры и собери заново")
     cid = spec["id"]
     # слот уже занят другой каруселью (сборка на день): не затирать её
-    busy = [i for i in call("GET", "/api/state")["items"] if i.get("slot_local") == slot_local and i["id"] != cid]
+    busy = [i for i in call("GET", "/api/state")["items"] if i.get("slot_local") == slot_local and i["id"] != cid and i.get("status") != "cancelled"]
     if busy:
         sys.exit(f"слот {slot_local} уже занят: {busy[0]['id']} ({busy[0]['status']}), не отправляю")
     total = len(spec["slides"]) + 1
