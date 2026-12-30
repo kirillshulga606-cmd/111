@@ -1,6 +1,6 @@
 01-boxes.jpg https://fortune.com/img-assets/wp-content/uploads/2026/02/GettyImages-1327127856-e1770737972117.jpg
 02-cart.jpg https://fortune.com/img-assets/wp-content/uploads/2026/11/GettyImages-2025867725.jpg
 03-parcel.jpg https://fortune.com/img-assets/wp-content/uploads/2026/01/GettyImages-2217045009-e1767726837769.jpg
-04-driver.jpg https://fortune.com/img-assets/wp-content/uploads/2026/04/AP26092605968728.jpg
 05-receipt.jpg https://fortune.com/img-assets/wp-content/uploads/2026/10/GettyImages-1162287089-e1792696897841.jpg
-x-pine.jpg https://fortune.com/img-assets/wp-content/uploads/2024/09/GettyImages-2165941184-e1725616917935.jpg
+04-driver.jpg https://fortune.com/img-assets/wp-content/uploads/2026/03/AP26089589985906-e1774899901199.jpg
+Факты: $728 в год на выброшенную еду (EPA, 2025): https://epa.gov/land-research/estimating-cost-food-waste-american-consumers ; 81% добавляли лишнее ради бесплатной доставки (FinanceBuzz): https://chainstoreage.com/study-deciding-factors-online-shopping-least-likely-items-be-purchased ; 68% и 29%, 20 минут ради $5 (Тверски и Канеман, 1981): https://rangevoting.org/TverskyK81.html
