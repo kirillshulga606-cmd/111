@@ -1,4 +1,4 @@
-https://www.pexels.com/photo/2954458/ (ара)
-https://www.pexels.com/photo/8803717/ (красный попугай)
-https://www.pexels.com/photo/12025122/ (жако)
-диалоги и промпт: код; ответ нейросети настоящий (Claude, эта сборка), сокращён
+настоящие снимки страниц 30.12:
+src-anthropic.png https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models
+src-arxiv.png https://arxiv.org/abs/2310.13548
+диалоги и промпт: код; ответ нейросети настоящий (Claude), сокращён
