@@ -43,7 +43,7 @@ assert "не выполнен: сеть" in b.report({"error": "сеть"}, res)
 assert b.problems({"slides": []}), "без разметки нельзя"
 hook = lambda head, paras=("Сохрани: 3 проверки",): [x for x in b.problems({"slides": [{"head": head, "paras": list(paras)}]}) if "R17" in x]
 assert not hook("3 МИЛЛИАРДЕРА: КУДА<br>УХОДЯТ <span class=\"hl\">твои</span> ДЕНЬГИ?") and not hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?")
-assert hook("3 МИЛЛИАРДЕРА О КНИГАХ") and hook("ЧТО ОНИ КУПИЛИ?") and hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?", ()), "вопрос зрителю и польза обязательны"
+assert hook("") and hook("НА ЧЁМ ТЫ ТЕРЯЕШЬ?", ()) and not hook("ТЕРМИНЫ, КОТОРЫЕ НУЖНО ЗНАТЬ"), "заголовок и строка пользы обязательны, вопрос не обязателен"
 day = lambda pid, head, **meta: {"id": pid, "meta": {"theme": "долги", **meta}, "slides": [{"head": head}]}
 old = [day("2026-12-29-1200-a", "3 МИЛЛИАРДЕРА: КУДА ТЫ?")]
 assert b.variety(day("2026-12-30-0100-b", "3 МИЛЛИАРДЕРА: А ТЫ?"), old), "вторая «3 миллиардера» за день сборки, 01:00 тоже этот день"
