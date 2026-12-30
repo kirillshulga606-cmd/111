@@ -15,7 +15,7 @@ def slots(day):
 
 def missing(day, items, now):
     """Свободные слоты, которые ещё не прошли. now = 'ГГГГ-ММ-ДД ЧЧ:ММ' по Кишинёву."""
-    taken = {i.get("slot_local") for i in items}
+    taken = {i.get("slot_local") for i in items if i.get("status") != "cancelled"}      # снятую карусель заменяем новой
     return [s for s in slots(day) if s not in taken and s > now]
 
 
@@ -28,7 +28,7 @@ if __name__ == "__main__":
     except Exception as e:
         print("воркер не ответил:", e)
         sys.exit(2)
-    by = {i.get("slot_local"): i for i in items}
+    by = {i.get("slot_local"): i for i in items if i.get("status") != "cancelled"}
     for s in slots(day):
         print(s, "|", f"{by[s]['id']} ({by[s]['status']})" if s in by else "нет карусели")
     free = missing(day, items, now.strftime("%Y-%m-%d %H:%M"))
