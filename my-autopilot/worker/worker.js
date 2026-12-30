@@ -39,7 +39,7 @@ async function notify(env, text, silent) {
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, text: text.slice(0, 4000), disable_notification: !!silent }) });
   return r.json();
 }
-const TG_CHAT = "@molodoy_uspeh_AI";
+const TG_CHAT = "@MY_about_AI";
 async function tgSend(env, origin, item) {
   const b = JSON.parse((await env.DB.get("ap:bot")) || "null"); const token = env.BOT_TOKEN || (b && b.token); if (!token) return { ok: false, description: "no bot" };
   const call = async (m, body) => (await fetch(`https://api.telegram.org/bot${token}/${m}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: TG_CHAT, parse_mode: "HTML", ...body }) })).json(); // разметка: b, i, u, a, tg-spoiler, blockquote, code

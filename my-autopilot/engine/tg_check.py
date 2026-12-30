@@ -1,14 +1,14 @@
 """Правило Босса: в карусели обещаем только то, что уже лежит в его Telegram.
 usage: python3 tg_check.py spec.json   (поле "tg_links": ["polyhaven.com", ...])"""
 import json, re, sys, urllib.request
-CHANNEL = "https://t.me/s/molodoy_uspeh_AI"
+CHANNEL = "https://t.me/s/MY_about_AI"
 
 def channel_html():
     pages, url = [], CHANNEL
     for _ in range(40):
         h = urllib.request.urlopen(urllib.request.Request(url, headers={"user-agent": "Mozilla/5.0"}), timeout=30).read().decode()
         pages.append(h)
-        ids = [int(i) for i in re.findall(r'data-post="molodoy_uspeh_AI/(\d+)"', h)]
+        ids = [int(i) for i in re.findall(r'data-post="MY_about_AI/(\d+)"', h)]
         if not ids or min(ids) <= 1:
             break
         url = f"{CHANNEL}?before={min(ids)}"

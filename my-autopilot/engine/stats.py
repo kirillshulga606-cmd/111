@@ -99,7 +99,7 @@ def tg_parse(page, now):
     return {"subscribers": num(m.group(1)), "posts": posts}
 
 def tg_snapshot(now):
-    r = urllib.request.Request("https://t.me/s/molodoy_uspeh_AI", headers={"user-agent": "Mozilla/5.0"})
+    r = urllib.request.Request("https://t.me/s/MY_about_AI", headers={"user-agent": "Mozilla/5.0"})
     d = tg_parse(urllib.request.urlopen(r, timeout=60).read().decode(), now)
     if not d:
         return "Telegram: цифры прочитать не получилось"
