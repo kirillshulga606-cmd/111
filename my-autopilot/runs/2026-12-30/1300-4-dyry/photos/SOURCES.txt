@@ -1,0 +1,6 @@
+https://www.pexels.com/photo/259888/ (ворота, обложка)
+https://www.pexels.com/photo/15879874/ (ключи)
+https://www.pexels.com/photo/11176866/ (картотека)
+https://www.pexels.com/photo/17325288/ (дверь)
+https://www.pexels.com/photo/4843914/ (табличка)
+prompt.jpg: нарисовано кодом, это текст промпта

@@ -1,0 +1,1 @@
+кадры и отчёт из примеров https://github.com/JuneYaooo/rea-video (docs/cases: unboxing, salted_egg), лицензия репозитория Apache 2.0
