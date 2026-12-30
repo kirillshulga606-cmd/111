@@ -12,4 +12,4 @@ def final_tg(GREEN, CREAM, GREY, HDR, head=None, text=None):
 <h1 style="font-size:62px;line-height:1.1">{head or HEAD}</h1>
 <p style="font-size:38px;line-height:1.36;font-weight:500;color:#E9E9E9">{text or TEXT}</p>
 <div style="background:{GREEN};color:{CREAM};font-family:{HDR};font-weight:800;font-size:46px;padding:18px 40px;word-spacing:.12em">ЗАБРАТЬ В TELEGRAM</div>
-<p style="font-size:34px;line-height:1.36;font-weight:500;color:{GREY}">Ссылка на канал в шапке профиля ↑</p></div>"""
+<p style="font-size:34px;line-height:1.36;font-weight:500;color:{GREY}">Ссылка в шапке профиля ↑<br>или найди в Telegram: @molodoy_uspeh_AI</p></div>"""

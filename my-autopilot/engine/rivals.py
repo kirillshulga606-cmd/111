@@ -13,7 +13,7 @@ from statistics import median
 LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "log", "rivals.json")
 OUT = "/tmp/rivals-my"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
-HIT, FRESH_DAYS, PAUSE = 2, 45, 15          # во сколько раз выше медианы; закреплённое старьё не берём; секунд между запросами
+HIT, FRESH_DAYS, PAUSE = 2, 45, 20          # во сколько раз выше медианы; закреплённое старьё не берём; секунд между запросами
 
 
 def get(url):
@@ -24,7 +24,7 @@ def get(url):
 def parse(html):
     m = re.search(r'<script id="__FRONTITY_CONNECT_STATE__"[^>]*>(.*?)</script>', html, re.S)
     data = json.loads(m[1])["source"]["data"].values() if m else []
-    return next(([{"id": v["id"], "desc": v.get("desc") or "", "views": v.get("playCount") or 0, "cover": v.get("coverUrl")}
+    return next(([{"id": v["id"], "desc": v.get("desc") or "", "views": v.get("playCount") or 0, "cover": v.get("coverUrl"), "photo": not v.get("width")}
                   for v in d["videoList"]] for d in data if d.get("videoList")), [])
 
 
@@ -72,7 +72,7 @@ def main(a):
                 open(path, "wb").write(get(p["cover"]))
             except (urllib.error.URLError, OSError, ValueError, TypeError):
                 path = "обложка не скачалась"
-            print(f"  x{p['x']} к медиане | {day} | https://www.tiktok.com/@{acc['name']}/video/{p['id']} | {path}\n    {p['desc'][:300]}")
+            print(f"  {'КАРУСЕЛЬ' if p['photo'] else 'видео'} x{p['x']} к медиане | {day} | https://www.tiktok.com/@{acc['name']}/video/{p['id']} | {path}\n    {p['desc'][:300]}")
         if "--mark" in a:
             acc["checked"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
             acc["seen"] = (acc.get("seen", []) + [p["id"] for p in found[:3]])[-60:]
