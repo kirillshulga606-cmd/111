@@ -2,9 +2,8 @@
   "worker_url": "https://molodoy-autopilot.vesch-ua.workers.dev",
   "timezone": "Europe/Chisinau",
   "slots": [
-    "12:00",
-    "15:30",
-    "19:00",
+    "13:00",
+    "17:00",
     "22:00"
   ],
   "rubrics": [

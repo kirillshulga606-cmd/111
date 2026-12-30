@@ -158,7 +158,7 @@ def spec_photos(spec_path):
     out = []
     for i, s in enumerate(spec["slides"], 1):
         # обложка «все герои вместе» (Босс 23.12): проверяем исходники коллажа, а не сам коллаж
-        out += [(i, os.path.join(d, p)) for p in ([f["photo"] for f in s["faces"]] if s.get("faces") else [s["photo"]])]
+        out += [(i, os.path.join(d, p)) for p in ([f["photo"] for f in s["faces"]] if s.get("faces") else [s["photo"]] if s.get("photo") else [])]
     return spec, out
 
 

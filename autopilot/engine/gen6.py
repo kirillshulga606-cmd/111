@@ -115,7 +115,9 @@ def build(spec, out, ov=None):
         nw = s.get("wrap", 36 if fs >= 38 else 38)
         bh = s.get("bleed", 1240 if cover else 1150)
         body = src(s.get("source", "")) if s.get("source") else ""
-        body += spacer(top)
+        photo = s.get("photo")
+        assert photo or not cover, "у обложки должно быть фото"
+        body += spacer(top) if photo else ""      # без фото (Босс 30.12): текст по центру слайда
         # Босс 21.12: мало текста -> блок опускается к крючку, без пустоты под описанием.
         # top = верхний предел, свободное место уходит НАД заголовок (там фото).
         body += '<div style="flex:1 1 0;min-height:0"></div>'
@@ -128,8 +130,9 @@ def build(spec, out, ov=None):
         if s.get("big_label"): t += label(s["big_label"])
         if s.get("quote"): t += quote(s["quote"], o.get("quote_size", 40))
         body += f'<div id="txt" style="display:flex;flex-direction:column;gap:26px;flex:0 0 auto">{t}</div>'
+        if not photo: body += '<div style="flex:1 1 0;min-height:0"></div>'
         body += tease(s["hook"])
-        page(i, body, bleed(s["photo"], s.get("pos", "50% 20%"), bh, s.get("grayscale", gray), cover))
+        page(i, body, bleed(photo, s.get("pos", "50% 20%"), bh, s.get("grayscale", gray), cover) if photo else grid())
     fin = spec.get("final") or {}
     page(TOTAL, final_tg(GREEN, CREAM, GREY, HDR, fin.get("head") and typo(fin["head"]), fin.get("text") and lines(bwrap(fin["text"], 36))))
 
