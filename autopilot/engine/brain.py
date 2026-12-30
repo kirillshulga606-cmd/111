@@ -46,7 +46,6 @@ NAMES = {"views": "просмотры", "reach": "охват", "likes": "лай�
          "saves": "сохранения", "new_followers": "новые подписчики", "like_rate": "доля лайков",
          "comment_rate": "доля комментариев", "share_rate": "доля репостов", "save_rate": "доля сохранений",
          "follow_rate": "подписки с просмотров", "avg_watch_s": "время просмотра", "full_rate": "досмотры"}
-VIEWER = re.compile(r"\b(ты|теб[яе]|тобой|тво\w+|\w+[еёи]шь(ся)?)\b", re.I)      # обращение к зрителю на «ты»
 # формула «3 миллиардера…» в начале заголовка: не чаще одной в день (R21)
 GROUP = re.compile(r"^\s*\d+\s+(\w+\s+)?(миллиардер|миллионер|предпринимател|основател|богач|знаменитост|звезд|звёзд)", re.I)
 NEW_SLOT = "1700"   # слот, где тема всегда новая для канала (R22)
@@ -353,8 +352,8 @@ def problems(spec):
         bad.append("final.head и final.text: финал про Telegram, связанный с темой карусели (Босс 22.12)")
     first = (spec.get("slides") or [{}])[0]
     head = plain(first.get("head"))
-    if "?" not in head or not VIEWER.search(head):
-        bad.append("обложка: в крупном заголовке нужен вопрос про самого зрителя, на «ты» и со знаком «?» (R17)")
+    if not head.strip():
+        bad.append("обложка: нужен крупный заголовок: вопрос зрителю или ясная фраза о теме (R17)")
     if not any(plain(p) for p in first.get("paras") or []):
         bad.append("обложка: под вопросом нужна строка с пользой для зрителя (R17)")
     if not re.search(r"[\w.]+/video/\d+", str(m.get("source") or "")):
