@@ -4,7 +4,7 @@
 Telegram: только общие цифры с t.me/s (подписчики, просмотры и реакции постов), пишет log/db/tg.jsonl. Списки людей не собирать.
 f.json: {"found": [...], "changed": [...], "plan": [...]} или {"error": "..."}
 --file X.json: взять ответ статистики из файла (для проверки)."""
-import glob, json, os, re, statistics, sys, urllib.request
+import glob, json, os, re, statistics, sys, time, urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -100,7 +100,12 @@ def tg_parse(page, now):
 
 def tg_snapshot(now):
     r = urllib.request.Request("https://t.me/s/MY_about_AI", headers={"user-agent": "Mozilla/5.0"})
-    d = tg_parse(urllib.request.urlopen(r, timeout=60).read().decode(), now)
+    d = None
+    for i in range(3):          # страница иногда приходит без цифр (31.12), со второго раза открывается
+        time.sleep(3 * i)
+        d = tg_parse(urllib.request.urlopen(r, timeout=60).read().decode(), now)
+        if d:
+            break
     if not d:
         return "Telegram: цифры прочитать не получилось"
     os.makedirs(os.path.dirname(TG), exist_ok=True)
