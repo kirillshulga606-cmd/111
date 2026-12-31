@@ -6,7 +6,7 @@ usage: python3 upload.py SPEC.json OUT_DIR "2026-12-21 09:00"
 Адрес воркера: AP_URL (по умолчанию из autopilot/config.json).
 """
 import os, sys, json, random, urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import brain
@@ -92,6 +92,10 @@ def main(spec_path, out, slot_local):
         with open(os.path.join(out, "png", f"slide-{n:02d}.png"), "rb") as f:
             print(call("PUT", f"/api/img?id={cid}&n={n:02d}&ext=png", f.read(), "image/png"))
     slot = datetime.strptime(slot_local, "%Y-%m-%d %H:%M").replace(tzinfo=TZ)
+    # снятая (cancelled) карусель держит ключ этого момента, воркер ответит 409: ставим новую на секунду раньше, старую запись не трогаем
+    off = {datetime.fromisoformat(i["slot"].replace("Z", "+00:00")) for i in call("GET", "/api/state")["items"] if i.get("status") == "cancelled" and i.get("slot")}
+    while slot in off:
+        slot -= timedelta(seconds=1)
     caption = spec.get("caption", "").strip()
     tags = " ".join(spec.get("hashtags", []))
     item = {"id": cid, "slot": slot.astimezone(ZoneInfo("UTC")).isoformat(), "n": total,
