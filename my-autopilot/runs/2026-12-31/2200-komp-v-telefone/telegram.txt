@@ -1,0 +1,13 @@
+<b>Claude пашет на компе, а ты следишь за ним с телефона.</b>
+
+<a href="https://tailremote.com/">TailRemote</a> открывает экран компа прямо в браузере. На телефон ничего ставить не надо, управляешь пальцем.
+
+Кинь своему агенту в Claude Code или Codex:
+
+Read tailremote.com/SKILL.md and install TailRemote on this machine
+
+Он спросит про сеть. Для дома выбирай Local LAN, потом наведи камеру на QR-код. Вне дома нужен ещё бесплатный Tailscale на обоих устройствах.
+
+И никому не давай доступ: это весь твой комп.
+
+<a href="https://github.com/LewisOrton/tailremote">Код открыт</a>.

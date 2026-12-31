@@ -1,0 +1,1 @@
+open-maker.app: street/open-maker/{desk-3,apart-5,engine-wide-9}.mp4 и plans/*-1.webp; запрос про горку переведён со страницы (say-6.webp)
