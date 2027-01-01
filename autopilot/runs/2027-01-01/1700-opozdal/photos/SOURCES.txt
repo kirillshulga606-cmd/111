@@ -1,0 +1,8 @@
+c-ford.jpg https://deadline.com/wp-content/uploads/2023/07/Harrison-Ford.jpg (кадр «Звёздных войн», средняя часть)
+c-ma.jpg https://fortune.com/img-assets/wp-content/uploads/2025/02/GettyImages-1192058132-e1740415525535.jpg
+c-lee.jpg https://variety.com/wp-content/uploads/2018/11/stan-lee.jpg
+02-ford.jpg https://deadline.com/wp-content/uploads/2023/06/MSDSTWA_EC001.jpg (Everett)
+03-ma.jpg https://fortune.com/img-assets/wp-content/uploads/2023/06/GettyImages-455703066-e1687186237312.jpg
+04-lee.jpg https://static.time.com/v3/assets/bltea6093859af6183b/blt27b43f5aef2368a7/6988d4c9fb4eac1a7d892cda/stan-lee-marvel-joan-lee.jpg
+*-pad.jpg = те же фото с тёмным запасом сверху.
+Факты: Форд https://fortune.com/2026/05/15/harrison-ford-rags-to-riches-early-career-trades-side-gig-carpenter-gen-z-career-advice-star-wars-indiana-jones/ (род. 13.07.1942, фильм вышел 25.05.1977) ; Ма https://en.wikipedia.org/wiki/Jack_Ma (род. 10.09.1964, Alibaba 1999, биржа 2014, больше $25 млрд) ; Ли https://www.cnbc.com/2018/11/15/stan-lee-priceless-advice-from-the-marvel-comics-legend.html , https://www.marvel.com/rememberingjoanlee (род. 28.12.1922, 1961 год)
