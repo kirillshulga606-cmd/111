@@ -1,0 +1,9 @@
+<b>Нейросеть вытащит голос из любой песни.</b> Или наоборот, оставит чистый минус.
+
+Открой <a href="https://huggingface.co/spaces/mrfakename/stem-fission">страницу</a>, закинь трек до 10 минут, выбери Vocals and instrumental и жми Separate. Через Vocals, drums, bass and other получишь четыре дорожки.
+
+Караоке, кавер, ремикс: дальше сам придумаешь.
+
+Бесплатно, но есть дневной лимит. Упёрся в него? Войди в аккаунт Hugging Face, дадут больше.
+
+Сама нейросеть от Meta, <a href="https://github.com/facebookresearch/stem-fission">код открыт</a>. Чужие песни только для себя, не перезаливай.
