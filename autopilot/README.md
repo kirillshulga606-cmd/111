@@ -41,7 +41,7 @@
 3. Variables: `PUBLIC_ORIGIN` = `https://molodoy-autopilot.vesch-ua.workers.dev`.
    Secrets: `BOT_TOKEN` (тот же, что у бота курса), `TT_CLIENT_KEY`, `TT_CLIENT_SECRET`, `AP_SECRET` (любая длинная случайная строка).
 4. Будильник (cron на аккаунте занят): Durable Object, привязка `TICK` → класс `Ticker` (SQLite), см. `worker/wrangler.toml`.
-   Проверка: `GET /api/state` → `"alarm": true`. Без привязки воркер работает по-старому, слот дёргает задача Claude. **28.12: код готов и проверен локально, на Cloudflare ещё не загружен.**
+   Проверка: `GET /api/state` → `"alarm": true`. Без привязки воркер работает по-старому, слот дёргает задача Claude. **Загружен 02.01.2027 через Chrome Босса (API дашборда, миграция v1), `"alarm": true`.**
 5. Открыть `https://molodoy-autopilot.vesch-ua.workers.dev/auth?key=AP_SECRET` → войти в TikTok → «Готово ✅».
 
 ### 3. Облачное окружение Claude
