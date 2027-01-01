@@ -64,6 +64,17 @@ def summary(rs):
     lines += by_tags(ripe)
     return "\n".join(lines)
 
+def lost(items, rs, now):
+    """Воркер пишет «published», когда Zernio только принял пост. Если TikTok его потом не показал, поста нет в статистике (№020, 31.12)."""
+    seen, out = {r["ours"]["run"] for r in rs if r["ours"]}, []
+    runs = {norm(json.load(open(f, encoding="utf-8")).get("caption")): os.path.relpath(os.path.dirname(f), ROOT) for f in glob.glob(os.path.join(ROOT, "runs", "*", "*", "spec.json"))}
+    for it in items:
+        age = (now - datetime.fromisoformat(it["slot"].replace("Z", "+00:00"))).total_seconds() / 3600
+        run = runs.get(norm(it.get("caption")))
+        if run and 3 <= age <= 72 and it.get("status") == "published" and run not in seen:
+            out.append(f"НЕ ВИДНО В TIKTOK: {run} (воркер считает вышедшей {age:.0f} ч назад). Проверить rivals.parse по embed/@my.all.about.ai")
+    return out
+
 def by_tags(rs):
     """Что реально тянет: медианы по меткам каруселей (только посты старше 48 ч)."""
     out = []
@@ -157,4 +168,5 @@ if __name__ == "__main__":
             f.write(json.dumps({"at": now.isoformat(), "posts": rs}, ensure_ascii=False) + "\n")
         print(summary(rs) if rs else "постов в статистике пока нет")
         if "--file" not in sys.argv:
+            print("\n".join(lost(call("/api/state")["items"], rs, now)) or "все карусели за 3 дня видны в TikTok")
             print(tg_snapshot(now))
