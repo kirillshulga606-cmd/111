@@ -105,6 +105,11 @@ def build(spec, out, ov=None):
                     f'<div id="zone" style="position:absolute;left:{ZX}px;top:{ZY}px;width:{ZW}px;height:{ZH}px;display:flex;flex-direction:column;gap:26px">{masthead()}{body}{foot(n)}</div></div>'
                     f'<script>window.addEventListener("load",()=>{{{FIT}{CHECK}}})</script></body></html>')
 
+    def badge():       # плашка на обложке с призывом в Telegram (выбор Босса 01.01.2027, вариант 3)
+        return (f'<div style="position:absolute;left:0;top:108px;z-index:9;display:flex;align-items:center;gap:18px;background:rgba(6,6,6,.78);padding:14px 24px 14px 20px;border-left:10px solid {GREEN};font-family:{HDR}">'
+                f'<svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.2 18.8 19c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.6 12.8 1.9 11.3c-1-.3-1-1 .2-1.5L20.5 2.7c.8-.3 1.6.2 1.4 1.5z"/></svg>'
+                f'<div><div style="font-weight:800;font-size:30px;line-height:1.25">Эти слайды сделал AI</div><div style="font-weight:500;font-size:26px;color:{GREY}">Научу так же в TG: @MY_about_AI</div></div></div>')
+
     gray = spec.get("grayscale", False)
     for i, s in enumerate(slides, 1):
         o = ov.get(str(i), {})
@@ -115,6 +120,7 @@ def build(spec, out, ov=None):
         nw = s.get("wrap", 36 if fs >= 38 else 38)
         bh = s.get("bleed", 1240 if cover else 1150)
         body = src(s.get("source", "")) if s.get("source") else ""
+        if cover: body += badge()
         photo = s.get("photo")
         assert photo or not cover, "у обложки должно быть фото"
         body += spacer(top) if photo else ""      # без фото (Босс 30.12): текст по центру слайда
