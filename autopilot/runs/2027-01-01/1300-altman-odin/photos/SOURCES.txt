@@ -1,0 +1,7 @@
+01-openai.jpg https://fortune.com/img-assets/wp-content/uploads/2025/12/GettyImages-2236544077_16af59-e1766165039244.jpg
+02-musk.jpg https://fortune.com/img-assets/wp-content/uploads/2026/07/GettyImages-491588398-1-e1783970627915.jpg (2015, Vanity Fair Summit)
+03-sam.jpg https://fortune.com/img-assets/wp-content/uploads/2026/09/GettyImages-488289407-e1789403973645.jpg
+04-sam.jpg https://fortune.com/img-assets/wp-content/uploads/2026/07/GettyImages-2265445220-e1783611086584.jpg
+05-sam.jpg https://fortune.com/img-assets/wp-content/uploads/2026/09/GettyImages-2294954764-e1789569389915.jpg
+*-pad.jpg = те же фото с тёмным запасом сверху.
+Факты: спор глав компаний https://fortune.com/2024/02/04/sam-altman-one-person-unicorn-silicon-valley-founder-myth/ ; советы https://playbook.samaltman.com/ ; Base44 и бот https://fortune.com/2026/05/18/solo-founders-ai-automation-entire-teams-entrepreneurs/
