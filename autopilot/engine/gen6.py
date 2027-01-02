@@ -140,7 +140,7 @@ def build(spec, out, ov=None):
         body += tease(s["hook"])
         page(i, body, bleed(photo, s.get("pos", "50% 20%"), bh, s.get("grayscale", gray), cover) if photo else grid())
     fin = spec.get("final") or {}
-    page(TOTAL, final_tg(GREEN, CREAM, GREY, HDR, fin.get("head") and typo(fin["head"]), fin.get("text") and lines(bwrap(fin["text"], 36))))
+    page(TOTAL, final_tg(GREEN, CREAM, GREY, HDR, fin.get("head") and typo(fin["head"]), fin.get("text") and "<br><br>".join(lines(bwrap(p, 36)) for p in re.split(r"(?<=[.!?…])\s+(?=[А-ЯЁA-Z«])", fin["text"].strip()))))
 
 
 if __name__ == "__main__":

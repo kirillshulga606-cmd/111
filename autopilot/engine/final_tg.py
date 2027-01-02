@@ -12,4 +12,4 @@ def final_tg(GREEN, CREAM, GREY, HDR, head=None, text=None):
 <h1 style="font-size:62px;line-height:1.1">{head or HEAD}</h1>
 <p style="font-size:38px;line-height:1.36;font-weight:500;color:#E9E9E9">{text or TEXT}</p>
 <div style="background:{GREEN};color:{CREAM};font-family:{HDR};font-weight:800;font-size:52px;padding:18px 48px">ПОДПИШИСЬ</div>
-<p style="font-size:34px;line-height:1.36;font-weight:500;color:{GREY}">Ссылка на канал в шапке профиля ↑</p></div>"""
+<p style="font-size:34px;line-height:1.36;font-weight:500;color:{GREY}">TG: @MY_about_AI<br>Ссылка в шапке профиля ↑</p></div>"""

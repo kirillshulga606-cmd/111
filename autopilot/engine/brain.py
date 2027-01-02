@@ -350,6 +350,11 @@ def problems(spec):
         bad.append(f"meta.experiment: null или один из {sorted(exps)}")
     if not (spec.get("final") or {}).get("head") or not (spec.get("final") or {}).get("text"):
         bad.append("final.head и final.text: финал про Telegram, связанный с темой карусели (Босс 22.12)")
+    ftext = plain((spec.get("final") or {}).get("text"))
+    if ftext and not (re.search(r"telegram|\bтг\b", ftext, re.I) and re.search(r"слайд", ftext, re.I)):
+        bad.append("final.text: мостик от темы, потом что в Telegram научу делать такие слайды и дам AI-фишки (Босс 02.01.2027)")
+    if ftext and any(plain((o.get("final") or {}).get("text")) == ftext for o in run_specs() if o.get("id") != spec.get("id")):
+        bad.append("final.text: такой уже был; финал пишется под тему этой карусели, не шаблоном (Босс 02.01.2027)")
     first = (spec.get("slides") or [{}])[0]
     head = plain(first.get("head"))
     if not head.strip():
