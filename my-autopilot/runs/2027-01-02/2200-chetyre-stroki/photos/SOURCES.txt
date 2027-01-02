@@ -1,0 +1,1 @@
+v2, v3: свой файл CLAUDE.md, открыт в настоящем vscode.dev. term: настоящий терминал, файл three.module.js (npm three, jsdelivr). Цифры на слайде 2: замер из t.me/magerdev1/541, график нарисован.
